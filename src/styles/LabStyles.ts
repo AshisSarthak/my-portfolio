@@ -17,11 +17,11 @@ export const LabSection = styled.section`
   --lab-radius: 8px;
   --lab-row-height: 38px;
 
-  padding: 42px 0 56px;
+  padding: 40px 0 56px;
   color: var(--ink);
 
   @media (max-width: 700px) {
-    padding-top: 30px;
+    padding-top: 28px;
   }
 `
 
@@ -32,33 +32,33 @@ export const LabHeading = styled.div`
     display: block;
     margin-bottom: 7px;
     color: var(--lab-accent);
-    font-size: 0.65rem;
-    font-weight: 750;
-    letter-spacing: 0.12em;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
   }
 
-  h2 {
-    margin: 0 0 6px;
+  h1 {
+    margin: 0 0 8px;
     font-family: var(--display);
-    font-size: clamp(2rem, 3.4vw, 3rem);
+    font-size: clamp(2.1rem, 3.6vw, 3.2rem);
     font-weight: 500;
     letter-spacing: -0.045em;
-    line-height: 1;
+    line-height: 1.02;
   }
 
   p {
     max-width: 700px;
     margin: 0;
     color: var(--muted);
-    font-size: 0.82rem;
+    font-size: 0.95rem;
   }
 `
 
 export const LabLayout = styled.div`
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
+  gap: 14px;
 `
 
 export const LabPanel = styled.article`
@@ -71,24 +71,24 @@ export const LabPanel = styled.article`
 
 export const LabPanelHeader = styled.div`
   display: flex;
-  min-height: 48px;
+  min-height: 50px;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
   padding: 0 16px;
   border-bottom: 1px solid var(--rule);
 
-  h3 {
+  h2 {
     margin: 0;
-    font-size: 0.69rem;
-    font-weight: 750;
-    letter-spacing: 0.12em;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
   }
 
   > span {
     color: var(--muted);
-    font-size: 0.62rem;
+    font-size: 0.75rem;
     white-space: nowrap;
   }
 `
@@ -97,29 +97,29 @@ export const TokenControls = styled.div`
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
-  padding: 12px 14px;
+  padding: 14px 16px;
 
-  @media (max-width: 760px) {
+  @media (max-width: 820px) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  @media (max-width: 430px) {
+  @media (max-width: 460px) {
     grid-template-columns: 1fr;
   }
 `
 
 export const TokenControl = styled.label`
   display: grid;
-  min-height: 64px;
+  min-height: 68px;
   grid-template-columns: 1fr auto;
   align-items: center;
-  gap: 4px 8px;
-  padding: 8px 10px;
-  border: 1px solid rgba(225, 238, 248, 0.1);
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--page) 45%, transparent);
+  gap: 6px 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--subtle-rule);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--page) 60%, transparent);
   color: var(--ink);
-  font-size: 0.68rem;
+  font-size: 0.78rem;
 
   > span:first-child {
     color: var(--muted);
@@ -131,7 +131,7 @@ export const TokenControl = styled.label`
 
   input[type='color'] {
     width: 100%;
-    height: 20px;
+    height: 24px;
     grid-column: 1 / -1;
     padding: 2px;
     border: 1px solid var(--rule);
@@ -149,18 +149,18 @@ export const TokenControl = styled.label`
   select {
     width: 100%;
     grid-column: 1 / -1;
-    padding: 4px 7px;
+    padding: 5px 8px;
     border: 1px solid var(--rule);
     border-radius: 6px;
     background: var(--page);
     color: var(--ink);
-    font-size: 0.68rem;
+    font-size: 0.8rem;
   }
 `
 
 export const TokenValue = styled.span`
   color: var(--ink);
-  font-size: 0.68rem;
+  font-size: 0.78rem;
   font-variant-numeric: tabular-nums;
 `
 
@@ -171,7 +171,8 @@ export const TokenReset = styled.button`
   background: transparent;
   color: var(--lab-accent);
   cursor: pointer;
-  font-size: 0.68rem;
+  font-size: 0.78rem;
+  font-weight: 600;
 
   &:hover {
     text-decoration: underline;
@@ -182,27 +183,26 @@ export const TokenReset = styled.button`
 export const TokenReadout = styled.code`
   display: block;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  max-width: 100%;
   overflow-wrap: anywhere;
   color: var(--muted);
-  font-size: 0.58rem;
-  white-space: nowrap;
+  font-size: 0.75rem;
+  line-height: 1.5;
 
   span {
-    color: var(--muted);
+    color: var(--ink);
   }
 `
 
 export const TokenActions = styled.div`
   display: flex;
-  min-height: 38px;
+  min-height: 40px;
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  padding: 0 14px 10px;
+  padding: 0 16px 14px;
 
-  @media (max-width: 650px) {
+  @media (max-width: 720px) {
     align-items: flex-start;
     flex-direction: column;
     gap: 8px;
@@ -212,52 +212,61 @@ export const TokenActions = styled.div`
 export const LabMetrics = styled.div`
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 7px;
-  padding: 12px;
+  gap: 8px;
+  padding: 12px 16px;
   border-bottom: 1px solid var(--rule);
 
-  @media (max-width: 400px) {
-    gap: 4px;
-    padding: 8px;
+  @media (max-width: 480px) {
+    grid-template-columns: 1fr;
   }
 `
 
 export const LabMetric = styled.div`
   min-width: 0;
-  padding: 9px 10px;
-  border: 1px solid rgba(225, 238, 248, 0.1);
-  border-radius: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--subtle-rule);
+  border-radius: 8px;
   background: color-mix(in srgb, var(--page) 75%, transparent);
 
   span {
     display: block;
-    overflow: hidden;
     color: var(--muted);
-    font-size: 0.6rem;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    font-size: 0.75rem;
   }
 
   strong {
     display: block;
     margin-top: 3px;
-    font-size: clamp(0.9rem, 2vw, 1.15rem);
+    font-size: clamp(1.05rem, 2vw, 1.3rem);
     font-variant-numeric: tabular-nums;
     font-weight: 650;
-    letter-spacing: -0.04em;
+    letter-spacing: -0.03em;
   }
 
   em {
     color: var(--muted);
-    font-size: 0.62rem;
+    font-size: 0.75rem;
     font-style: normal;
     font-weight: 450;
     letter-spacing: 0;
   }
 `
 
+export const GridScrollHint = styled.p`
+  display: none;
+  margin: 0;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--subtle-rule);
+  color: var(--muted);
+  font-size: 0.75rem;
+
+  @media (max-width: 740px) {
+    display: block;
+  }
+`
+
 export const GridViewport = styled.div`
-  height: clamp(480px, 68vh, 760px);
+  height: clamp(460px, 66vh, 720px);
   overflow: auto;
   overscroll-behavior: contain;
   scrollbar-color: var(--lab-accent) transparent;
@@ -278,16 +287,16 @@ export const GridHeader = styled.div`
   z-index: 2;
   top: 0;
   display: grid;
-  height: 34px;
+  height: 36px;
   grid-template-columns: 0.65fr 1.6fr 1.2fr 0.9fr;
   align-items: center;
-  padding: 0 14px;
+  padding: 0 16px;
   border-bottom: 1px solid var(--rule);
   background: var(--lab-surface);
   color: var(--muted);
-  font-size: 0.57rem;
+  font-size: 0.75rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 `
 
@@ -299,10 +308,10 @@ export const GridRow = styled.div`
   height: var(--lab-row-height);
   grid-template-columns: 0.65fr 1.6fr 1.2fr 0.9fr;
   align-items: center;
-  padding: 0 14px;
-  border-bottom: 1px solid rgba(225, 238, 248, 0.08);
+  padding: 0 16px;
+  border-bottom: 1px solid var(--subtle-rule);
   color: var(--ink);
-  font-size: 0.67rem;
+  font-size: 0.8rem;
 
   .row-id {
     color: var(--muted);
@@ -319,38 +328,41 @@ export const GridRow = styled.div`
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    color: #95ddb0;
+    color: var(--status-ok);
+    font-weight: 600;
     white-space: nowrap;
   }
 
   .status::before {
-    width: 5px;
-    height: 5px;
+    width: 6px;
+    height: 6px;
     border-radius: 50%;
     background: currentColor;
     content: '';
   }
 
-  .status.review { color: #e6c77e; }
-  .status.queued { color: var(--muted); }
+  .status.review {
+    color: var(--status-warn);
+  }
+
+  .status.queued {
+    color: var(--muted);
+  }
 `
 
 export const GridFooter = styled.div`
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 12px;
-  padding: 10px 13px;
+  gap: 8px 16px;
+  padding: 12px 16px;
   border-top: 1px solid var(--rule);
   color: var(--muted);
-  font-size: 0.61rem;
-
-  @media (max-width: 450px) {
-    flex-direction: column;
-  }
+  font-size: 0.75rem;
 `
 
 export const GridHint = styled.p`
   margin: 14px 0 0;
   color: var(--muted);
-  font-size: 0.68rem;
+  font-size: 0.78rem;
 `

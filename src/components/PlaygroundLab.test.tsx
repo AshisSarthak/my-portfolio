@@ -20,7 +20,7 @@ describe('PlaygroundLab', () => {
     const grid = screen.getByRole('grid', { name: 'Virtualized sample project data' })
     expect(grid).toHaveAttribute('aria-rowcount', '100001')
     expect(within(grid).getAllByRole('row').length).toBeLessThan(30)
-    expect(screen.getByText('Only visible rows plus a small buffer are mounted.')).toBeInTheDocument()
+    expect(screen.getByText(/Only visible rows plus a 5-row buffer/)).toBeInTheDocument()
   })
 
   it('updates token values and grid density immediately', async () => {

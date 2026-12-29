@@ -7,24 +7,23 @@ import {
   VoiceBeam,
   VoiceBeamBar,
   VoiceBeamBars,
-  VoiceConsole,
-  VoiceDialog,
-  VoiceDialogTopbar,
+  VoiceDock,
+  VoiceDockActions,
+  VoiceDockBody,
+  VoiceDockCaption,
+  VoiceDockHeader,
+  VoiceDockLayer,
+  VoiceDockPrimary,
   VoiceError,
   VoiceExitButton,
-  VoiceModeAction,
-  VoiceModeGrid,
-  VoiceModeOverlay,
-  VoiceModeSubtitle,
-  VoiceModeTitle,
   VoiceStatus,
   VoiceTranscript,
   VoiceTranscriptBlock,
-  VoiceTranscriptHeader,
-  VoiceTranscriptPanel,
+  VoiceTranscriptToggle,
 } from '../styles/PlaygroundStyles'
 
 interface PlaygroundProps {
+  themeName: ThemeName
   onThemeChange: (themeName: ThemeName) => void
   voiceModeOpen: boolean
   onVoiceClose: () => void
@@ -84,6 +83,8 @@ function getNavigationAction(text: string): NavigationAction | undefined {
 }
 
 interface VoiceModeProps {
+  themeName: ThemeName
+  isOpen: boolean
   state: 'idle' | 'connecting' | 'listening' | 'thinking' | 'speaking'
   audioLevel: number
   error: string
@@ -97,7 +98,11 @@ interface VoiceModeProps {
   onProjectOpen: (projectId: string) => void
 }
 
+const BAR_COUNT = 22
+
 function VoiceMode({
+  themeName,
+  isOpen,
   state,
   audioLevel,
   error,
@@ -110,204 +115,187 @@ function VoiceMode({
   onNavigate,
   onProjectOpen,
 }: VoiceModeProps) {
+  const isStaticHost = import.meta.env.BASE_URL !== '/'
+  const [transcriptExpanded, setTranscriptExpanded] = useState(false)
   const closeButtonRef = useRef<HTMLButtonElement>(null)
   const transcriptEndRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
+    if (!isOpen) return
     const previouslyFocused = document.activeElement instanceof HTMLElement
       ? document.activeElement
       : null
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    closeButtonRef.current?.focus()
+    closeButtonRef.current?.focus({ preventScroll: true })
 
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
         event.preventDefault()
         onClose()
-        return
-      }
-      if (event.key !== 'Tab') return
-
-      const dialog = closeButtonRef.current?.closest('[role="dialog"]')
-      const focusable = dialog?.querySelectorAll<HTMLElement>(
-        'button:not(:disabled), a[href], textarea:not(:disabled), [tabindex]:not([tabindex="-1"])',
-      )
-      if (!focusable?.length) return
-      const first = focusable[0]
-      const last = focusable[focusable.length - 1]
-
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault()
-        last.focus()
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault()
-        first.focus()
       }
     }
 
     document.addEventListener('keydown', handleKeyDown)
     return () => {
-      document.body.style.overflow = previousOverflow
       document.removeEventListener('keydown', handleKeyDown)
-      previouslyFocused?.focus()
+      previouslyFocused?.focus({ preventScroll: true })
     }
-  }, [onClose])
+  }, [isOpen, onClose])
 
   useEffect(() => {
-    if (typeof transcriptEndRef.current?.scrollIntoView === 'function') {
+    if (transcriptExpanded && typeof transcriptEndRef.current?.scrollIntoView === 'function') {
       transcriptEndRef.current.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
     }
-  }, [messages, state])
+  }, [messages, state, transcriptExpanded])
 
   const statusLabel = {
     idle: 'Voice mode ready',
-    connecting: 'Connecting to Gemini Live',
+    connecting: 'Connecting to Gemini Live…',
     listening: 'Listening · speak naturally',
-    thinking: 'Thinking',
+    thinking: 'Thinking…',
     speaking: 'Speaking · interrupt anytime',
   }[state]
 
+  const latestMessage = messages[messages.length - 1]
+  const caption = latestMessage
+    ? `${latestMessage.speaker === 'you' ? 'You: ' : ''}${latestMessage.text}`
+    : 'Ask about my work, architecture, or experience. Scroll freely while we talk.'
+
   return (
-    <VoiceModeOverlay>
-      <VoiceDialog
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="voice-mode-title"
-        aria-label="Voice mode"
+    <VoiceDockLayer
+      data-theme={themeName}
+      data-state={isOpen ? 'open' : 'closing'}
+      data-interactive={isOpen}
+      aria-hidden={!isOpen}
+    >
+      <VoiceDock
+        role={isOpen ? 'dialog' : undefined}
+        aria-modal={isOpen ? 'false' : undefined}
+        aria-label={isOpen ? 'Voice mode' : undefined}
+        data-state={state}
       >
-        <VoiceDialogTopbar>
-          <a href="#top" onClick={onClose} aria-label={`${profile.name}, return to portfolio`}>
-            AS<span>.</span>
-          </a>
-          <span className="dialog-meta"><i aria-hidden="true" /> PORTFOLIO VOICE MODE</span>
-          <VoiceExitButton ref={closeButtonRef} type="button" onClick={onClose}>
-            <span>Close</span>
-            <span aria-hidden="true">×</span>
-          </VoiceExitButton>
-        </VoiceDialogTopbar>
+        <VoiceDockHeader>
+          <VoiceStatus aria-live="polite" data-state={state}>
+            <span className="status-indicator" />
+            <span className="status-text">{statusLabel}</span>
+          </VoiceStatus>
 
-        <VoiceModeGrid>
-          <VoiceConsole data-state={state}>
-            <div className="console-intro">
-              <span className="voice-kicker">GEMINI LIVE · SPEECH TO SPEECH</span>
-              <VoiceModeTitle id="voice-mode-title">Voice mode</VoiceModeTitle>
-              <VoiceModeSubtitle>
-                Ask about my work, architecture, or experience.
-              </VoiceModeSubtitle>
-            </div>
-
-            <VoiceBeam
-              aria-hidden="true"
-              data-state={state}
-              data-testid="voice-beam"
-              style={{ transform: `scaleX(${1 + Math.min(audioLevel, 0.8) * (state === 'speaking' ? 0.62 : 0.44)})` }}
+          <VoiceDockActions>
+            <VoiceTranscriptToggle
+              type="button"
+              aria-expanded={transcriptExpanded}
+              onClick={() => setTranscriptExpanded((open) => !open)}
             >
-              <VoiceBeamBars>
-                {Array.from({ length: 37 }, (_, index) => {
-                  const idleHeight = 10 + Math.abs(Math.sin(index * 0.58)) * 27
-                  const liveHeight = 8 + audioLevel * 84 * (0.28 + Math.abs(Math.sin(index * 1.21)) * 0.72)
-                  const height = state === 'listening' || state === 'speaking' ? liveHeight : idleHeight
-                  return (
-                    <VoiceBeamBar
-                      key={index}
-                      style={{ height: `${height}px`, animationDelay: `${(index % 7) * -90}ms` }}
-                    />
-                  )
-                })}
-              </VoiceBeamBars>
-              <span className="beam-sweep" />
-            </VoiceBeam>
+              {transcriptExpanded ? 'Hide chat' : 'Transcript'}
+              {messages.length > 0 ? ` (${messages.length})` : ''}
+            </VoiceTranscriptToggle>
+            <VoiceExitButton ref={closeButtonRef} type="button" onClick={onClose} aria-label="Close voice mode">
+              <span className="close-label">Close</span>
+              <span aria-hidden="true">×</span>
+            </VoiceExitButton>
+          </VoiceDockActions>
+        </VoiceDockHeader>
 
-            <VoiceStatus aria-live="polite" data-state={state}>
-              <span className="status-indicator" />
-              {statusLabel}
-            </VoiceStatus>
-
-            {error && <VoiceError role="alert">{error}</VoiceError>}
-
-            <div className="voice-controls">
-              {state === 'idle' ? (
-                <>
-                  <VoiceModeAction
-                    type="button"
-                    onClick={onStart}
-                    aria-label={error ? 'Retry voice connection' : 'Start voice session'}
-                  >
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path d="M12 3v18M7.5 7v10M3 9.5v5M16.5 7v10M21 9.5v5" />
-                    </svg>
-                    <span>{error ? 'Try again' : messages.length > 0 ? 'Start again' : 'Start conversation'}</span>
-                  </VoiceModeAction>
-                  {!error && <p className="launch-hint">Your microphone stays off until you start.</p>}
-                </>
-              ) : (
-                <VoiceModeAction type="button" $ending onClick={onStop} aria-label="End voice conversation">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2" /></svg>
-                  <span>End voice mode</span>
-                </VoiceModeAction>
-              )}
-              <p>Audio is sent to Google Gemini for live responses.</p>
-            </div>
-          </VoiceConsole>
-
-          <VoiceTranscriptPanel aria-label="Conversation and portfolio actions">
-            <VoiceTranscriptHeader>
-              <div>
-                <span className="voice-kicker">Your conversation</span>
-                <h2>Explore by asking.</h2>
+        {transcriptExpanded ? (
+          <VoiceTranscript aria-live="polite" aria-relevant="additions text">
+            {messages.length === 0 && (
+              <div className="transcript-empty">
+                <p>Try asking:</p>
+                <ul>
+                  <li>“How do you approach architecture?”</li>
+                  <li>“What did you own at Sberbank?”</li>
+                  <li>“Show me your work at ADIA.”</li>
+                </ul>
               </div>
-              <span className="live-tag"><i aria-hidden="true" /> LIVE</span>
-            </VoiceTranscriptHeader>
+            )}
+            {messages.map((message, index) => (
+              <VoiceTranscriptBlock key={`${message.speaker}-${index}`} data-speaker={message.speaker}>
+                <span>{message.speaker === 'you' ? 'YOU' : 'ASHIS’ GUIDE'}</span>
+                <p>{message.text}</p>
+              </VoiceTranscriptBlock>
+            ))}
+            <div ref={transcriptEndRef} />
+          </VoiceTranscript>
+        ) : (
+          <VoiceDockCaption aria-live="polite">{caption}</VoiceDockCaption>
+        )}
 
-            <VoiceTranscript aria-live="polite" aria-relevant="additions text">
-              {messages.length === 0 && (
-                <div className="transcript-empty">
-                  <p className="hint-label">Try asking</p>
-                  <ul>
-                    <li>“How do you approach architecture?”</li>
-                    <li>“What did you lead at Sberbank?”</li>
-                    <li>“Show me your work at ADIA.”</li>
-                  </ul>
-                </div>
-              )}
-              {messages.map((message, index) => (
-                <VoiceTranscriptBlock key={`${message.speaker}-${index}`} data-speaker={message.speaker}>
-                  <span>{message.speaker === 'you' ? 'YOU' : 'ASHIS’ GUIDE'}</span>
-                  <p>{message.text}</p>
-                </VoiceTranscriptBlock>
-              ))}
-              {state === 'thinking' && <p className="thinking-note"><span /> Finding the right details</p>}
-              {selectedProject && (
-                <article className="project-action">
-                  <span>IN THE PORTFOLIO · CASE {selectedProject.number}</span>
-                  <h3>{selectedProject.organization}</h3>
-                  <p>{selectedProject.description}</p>
-                  <button type="button" onClick={() => onProjectOpen(selectedProject.id)}>
-                    Explore this case study <span aria-hidden="true">↗</span>
-                  </button>
-                </article>
-              )}
-              {navigationAction && (
-                <button
-                  type="button"
-                  className="navigation-action"
-                  onClick={() => onNavigate(navigationAction)}
-                >
-                  Open {navigationAction.label} <span aria-hidden="true">↗</span>
-                </button>
-              )}
-              <div ref={transcriptEndRef} />
-            </VoiceTranscript>
-            <p className="privacy-note">Audio is processed by Google Gemini to provide this live conversation. Avoid sharing sensitive information.</p>
-          </VoiceTranscriptPanel>
-        </VoiceModeGrid>
-      </VoiceDialog>
-    </VoiceModeOverlay>
+        {(selectedProject || navigationAction) && (
+          <div className="dock-chips">
+            {selectedProject && (
+              <button type="button" className="dock-chip" onClick={() => onProjectOpen(selectedProject.id)}>
+                View {selectedProject.organization.split(' · ')[0]} <span aria-hidden="true">↗</span>
+              </button>
+            )}
+            {navigationAction && (
+              <button type="button" className="dock-chip" onClick={() => onNavigate(navigationAction)}>
+                Go to {navigationAction.label} <span aria-hidden="true">↗</span>
+              </button>
+            )}
+          </div>
+        )}
+
+        {error && <VoiceError role="alert">{error}</VoiceError>}
+        {isStaticHost && !error && (
+          <VoiceError role="note">
+            Live voice requires Cloudflare Pages Functions.{' '}
+            <a href={profile.canonicalUrl} target="_blank" rel="noreferrer">
+              Open live voice ↗
+            </a>
+          </VoiceError>
+        )}
+
+        {/* Rigid container — only inner bars scale vertically (zero border jumping!) */}
+        <VoiceDockBody>
+          <VoiceBeam aria-hidden="true" data-state={state} data-testid="voice-beam">
+            <VoiceBeamBars>
+              {Array.from({ length: BAR_COUNT }, (_, index) => {
+                const centerWeight = Math.sin((index / (BAR_COUNT - 1)) * Math.PI)
+                const wave = 0.25 + Math.abs(Math.sin(index * 1.17)) * 0.75
+                const isLive = state === 'listening' || state === 'speaking'
+                const scaleY = isLive
+                  ? 0.16 + Math.min(1, audioLevel) * 0.84 * (0.35 + 0.65 * centerWeight) * wave
+                  : 0.18 + centerWeight * 0.22
+                return (
+                  <VoiceBeamBar
+                    key={index}
+                    data-live={isLive}
+                    style={{
+                      transform: `scaleY(${scaleY.toFixed(3)})`,
+                      animationDelay: `${(index % 7) * -110}ms`,
+                    }}
+                  />
+                )
+              })}
+            </VoiceBeamBars>
+          </VoiceBeam>
+
+          {state === 'idle' ? (
+            <VoiceDockPrimary
+              type="button"
+              onClick={onStart}
+              aria-label={error ? 'Retry voice connection' : 'Start voice session'}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 3v18M7.5 7v10M3 9.5v5M16.5 7v10M21 9.5v5" />
+              </svg>
+              <span>{error ? 'Retry' : messages.length > 0 ? 'Restart' : 'Start'}</span>
+            </VoiceDockPrimary>
+          ) : (
+            <VoiceDockPrimary type="button" $ending onClick={onStop} aria-label="End voice conversation">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="7" y="7" width="10" height="10" rx="2" />
+              </svg>
+              <span>Stop</span>
+            </VoiceDockPrimary>
+          )}
+        </VoiceDockBody>
+      </VoiceDock>
+    </VoiceDockLayer>
   )
 }
 
 export function Playground({
+  themeName,
   onThemeChange,
   voiceModeOpen,
   onVoiceClose,
@@ -359,21 +347,34 @@ export function Playground({
   }, [closeVoiceMode])
 
   const navigateFromVoice = useCallback((action: NavigationAction) => {
-    closeVoiceMode()
-    window.setTimeout(() => {
-      const target = document.getElementById(action.id)
-      target?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-      if (target instanceof HTMLElement) {
-        target.setAttribute('tabindex', '-1')
-        target.focus({ preventScroll: true })
-      }
-    }, 0)
-  }, [closeVoiceMode])
+    const target = document.getElementById(action.id)
+    target?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    if (target instanceof HTMLElement) {
+      target.setAttribute('tabindex', '-1')
+      target.focus({ preventScroll: true })
+    }
+  }, [])
 
-  if (!voiceModeOpen) return null
+  const [exiting, setExiting] = useState(false)
+  const [prevVoiceOpen, setPrevVoiceOpen] = useState(voiceModeOpen)
+
+  if (prevVoiceOpen !== voiceModeOpen) {
+    setPrevVoiceOpen(voiceModeOpen)
+    setExiting(!voiceModeOpen)
+  }
+
+  useEffect(() => {
+    if (voiceModeOpen) return
+    const timer = window.setTimeout(() => setExiting(false), 380)
+    return () => window.clearTimeout(timer)
+  }, [voiceModeOpen])
+
+  if (!voiceModeOpen && !exiting) return null
 
   return (
     <VoiceMode
+      themeName={themeName}
+      isOpen={voiceModeOpen}
       state={voice.state}
       audioLevel={voice.audioLevel}
       error={voice.error}

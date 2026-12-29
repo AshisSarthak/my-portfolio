@@ -5,27 +5,28 @@ import {
   GridHeader,
   GridHint,
   GridRow,
+  GridScrollHint,
   GridViewport,
   LabHeading,
   LabLayout,
   LabMetric,
   LabMetrics,
+  LabPageContainer,
   LabPanel,
   LabPanelHeader,
   LabSection,
-  LabPageContainer,
-  TokenControl,
   TokenActions,
+  TokenControl,
+  TokenControls,
   TokenReadout,
   TokenReset,
   TokenValue,
-  TokenControls,
 } from '../styles/LabStyles'
 import { themes, type ThemeName } from '../theme'
 
 const ROW_COUNT = 100_000
 const ROW_HEIGHT = 38
-const HEADER_HEIGHT = 34
+const HEADER_HEIGHT = 36
 const INITIAL_VIEWPORT_HEIGHT = 520
 const OVERSCAN = 5
 
@@ -126,11 +127,17 @@ export function PlaygroundLab({ themeName }: PlaygroundLabProps) {
     }
   }, [])
 
-  const rowsToRender = useMemo(() => {
-    const visibleCount = Math.ceil(viewportHeight / rowHeight) + OVERSCAN * 2
-    const first = Math.max(0, startIndex - OVERSCAN)
-    const last = Math.min(ROW_COUNT, first + visibleCount)
-    return Array.from({ length: last - first }, (_, offset) => first + offset)
+  const { first, last, rowsToRender, visibleStart, visibleEnd } = useMemo(() => {
+    const visibleCapacity = Math.ceil(viewportHeight / rowHeight)
+    const rangeFirst = Math.max(0, startIndex - OVERSCAN)
+    const rangeLast = Math.min(ROW_COUNT, startIndex + visibleCapacity + OVERSCAN)
+    return {
+      first: rangeFirst,
+      last: rangeLast,
+      visibleStart: Math.min(ROW_COUNT, startIndex + 1),
+      visibleEnd: Math.min(ROW_COUNT, startIndex + visibleCapacity),
+      rowsToRender: Array.from({ length: rangeLast - rangeFirst }, (_, offset) => rangeFirst + offset),
+    }
   }, [rowHeight, startIndex, viewportHeight])
 
   const tokenStyle: CSSProperties & Record<
@@ -174,7 +181,7 @@ export function PlaygroundLab({ themeName }: PlaygroundLabProps) {
         <LabHeading>
           <div>
             <span className="lab-kicker">Interactive lab</span>
-            <h2>Playground</h2>
+            <h1>Playground</h1>
             <p>
               Explore theme tokens, then stress-test a virtualized 100,000-row grid.
             </p>
@@ -184,38 +191,59 @@ export function PlaygroundLab({ themeName }: PlaygroundLabProps) {
         <LabLayout>
           <LabPanel aria-labelledby="token-panel-title">
             <LabPanelHeader>
-              <h3 id="token-panel-title">Design tokens</h3>
+              <h2 id="token-panel-title">Design tokens</h2>
               <span>Changes apply to this page</span>
             </LabPanelHeader>
             <TokenControls>
               <TokenControl>
                 <span>Accent color</span>
                 <TokenValue>{accent}</TokenValue>
-                <input aria-label="Accent color token" type="color" value={accent} onChange={(event) => {
-                  setAccentOverride(event.target.value)
-                  setUpdates((count) => count + 1)
-                }} />
+                <input
+                  aria-label="Accent color token"
+                  type="color"
+                  value={accent}
+                  onChange={(event) => {
+                    setAccentOverride(event.target.value)
+                    setUpdates((count) => count + 1)
+                  }}
+                />
               </TokenControl>
               <TokenControl>
                 <span>Surface color</span>
                 <TokenValue>{surface}</TokenValue>
-                <input aria-label="Surface color token" type="color" value={surface} onChange={(event) => {
-                  setSurfaceOverride(event.target.value)
-                  setUpdates((count) => count + 1)
-                }} />
+                <input
+                  aria-label="Surface color token"
+                  type="color"
+                  value={surface}
+                  onChange={(event) => {
+                    setSurfaceOverride(event.target.value)
+                    setUpdates((count) => count + 1)
+                  }}
+                />
               </TokenControl>
               <TokenControl>
                 <span>Corner radius</span>
                 <TokenValue>{radius}px</TokenValue>
-                <input aria-label="Corner radius token" type="range" min="0" max="18" value={radius} onChange={(event) => {
-                  setRadius(Number(event.target.value))
-                  setUpdates((count) => count + 1)
-                }} />
+                <input
+                  aria-label="Corner radius token"
+                  type="range"
+                  min="0"
+                  max="18"
+                  value={radius}
+                  onChange={(event) => {
+                    setRadius(Number(event.target.value))
+                    setUpdates((count) => count + 1)
+                  }}
+                />
               </TokenControl>
               <TokenControl>
                 <span>Grid density</span>
                 <TokenValue>{density}</TokenValue>
-                <select aria-label="Grid density token" value={density} onChange={(event) => handleDensityChange(event.target.value)}>
+                <select
+                  aria-label="Grid density token"
+                  value={density}
+                  onChange={(event) => handleDensityChange(event.target.value)}
+                >
                   <option>Comfortable</option>
                   <option>Compact</option>
                   <option>Spacious</option>
@@ -225,9 +253,9 @@ export function PlaygroundLab({ themeName }: PlaygroundLabProps) {
             <TokenActions>
               <TokenReset type="button" onClick={resetTokens}>↺ &nbsp; Reset tokens</TokenReset>
               <TokenReadout aria-live="polite">
-                <span>--lab-accent:</span> {accent};&nbsp;
-                <span>--lab-surface:</span> {surface};&nbsp;
-                <span>--lab-radius:</span> {radius}px;&nbsp;
+                <span>--lab-accent:</span> {accent};{' '}
+                <span>--lab-surface:</span> {surface};{' '}
+                <span>--lab-radius:</span> {radius}px;{' '}
                 <span>--lab-row-height:</span> {tokenStyle['--lab-row-height']};
               </TokenReadout>
             </TokenActions>
@@ -235,7 +263,7 @@ export function PlaygroundLab({ themeName }: PlaygroundLabProps) {
 
           <LabPanel aria-labelledby="grid-panel-title">
             <LabPanelHeader>
-              <h3 id="grid-panel-title">Virtualized data grid</h3>
+              <h2 id="grid-panel-title">Virtualized data grid</h2>
               <span aria-label="Performance metrics are live">● LIVE METRICS</span>
             </LabPanelHeader>
             <LabMetrics aria-label="Live rendering metrics">
@@ -243,6 +271,7 @@ export function PlaygroundLab({ themeName }: PlaygroundLabProps) {
               <LabMetric><span>Rows mounted</span><strong>{rowsToRender.length} <em>/ 100,000</em></strong></LabMetric>
               <LabMetric><span>Grid updates</span><strong>{updates} <em>this session</em></strong></LabMetric>
             </LabMetrics>
+            <GridScrollHint>Scroll horizontally to view Owner and Status →</GridScrollHint>
             <GridViewport
               ref={viewportRef}
               onScroll={handleScroll}
@@ -277,8 +306,8 @@ export function PlaygroundLab({ themeName }: PlaygroundLabProps) {
               </GridContent>
             </GridViewport>
             <GridFooter>
-              <span>Only visible rows plus a small buffer are mounted.</span>
-              <span>Rows {startIndex + 1}–{Math.min(ROW_COUNT, startIndex + rowsToRender.length)} of {ROW_COUNT.toLocaleString()}</span>
+              <span>Only visible rows plus a {OVERSCAN}-row buffer ({first + 1}–{last}) are mounted.</span>
+              <span>Rows {visibleStart}–{visibleEnd} of {ROW_COUNT.toLocaleString()}</span>
             </GridFooter>
           </LabPanel>
         </LabLayout>

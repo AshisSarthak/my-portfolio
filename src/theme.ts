@@ -11,8 +11,14 @@ export interface PortfolioTheme {
   accent: string
   accentSecondary: string
   border: string
+  subtleBorder: string
   glow: string
   buttonText: string
+  statusSuccess: string
+  statusWarning: string
+  statusErrorBg: string
+  statusErrorBorder: string
+  statusErrorText: string
 }
 
 declare module 'styled-components' {
@@ -29,20 +35,32 @@ export const themes: Record<ThemeName, PortfolioTheme> = {
     accent: '#62e6ff',
     accentSecondary: '#b5a2ff',
     border: 'rgba(225, 238, 248, 0.2)',
+    subtleBorder: 'rgba(225, 238, 248, 0.1)',
     glow: 'rgba(98, 230, 255, 0.14)',
     buttonText: '#090c10',
+    statusSuccess: '#8ee0ad',
+    statusWarning: '#f0ca75',
+    statusErrorBg: 'rgba(120, 42, 44, 0.28)',
+    statusErrorBorder: 'rgba(255, 164, 152, 0.4)',
+    statusErrorText: '#ffcec7',
   },
   light: {
     background: '#f7f6f2',
     surface: '#eeede7',
     surfaceStrong: '#ffffff',
-    text: '#20251f',
-    muted: '#5d655e',
+    text: '#1e231d',
+    muted: '#4f5750',
     accent: '#35634c',
-    accentSecondary: '#51735f',
-    border: 'rgba(32, 37, 31, 0.16)',
+    accentSecondary: '#274d3a',
+    border: 'rgba(30, 35, 29, 0.18)',
+    subtleBorder: 'rgba(30, 35, 29, 0.11)',
     glow: 'rgba(53, 99, 76, 0.1)',
     buttonText: '#ffffff',
+    statusSuccess: '#1d683f',
+    statusWarning: '#7d5307',
+    statusErrorBg: 'rgba(176, 48, 42, 0.08)',
+    statusErrorBorder: 'rgba(176, 48, 42, 0.35)',
+    statusErrorText: '#8c201b',
   },
 }
 

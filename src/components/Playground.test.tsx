@@ -29,6 +29,7 @@ function VoiceModeHarness() {
 
   return (
     <Playground
+      themeName="dark"
       onThemeChange={vi.fn()}
       voiceModeOpen={voiceModeOpen}
       onVoiceClose={() => setVoiceModeOpen(false)}
@@ -71,5 +72,24 @@ describe('voice UI commands', () => {
     await user.click(screen.getByRole('button', { name: 'Start voice session' }))
 
     expect(voiceMock.start).toHaveBeenCalledOnce()
+  })
+
+  it('renders a non-modal floating dock with a rigid visualizer and expandable transcript', async () => {
+    const user = userEvent.setup()
+    render(<VoiceModeHarness />)
+
+    const dialog = screen.getByRole('dialog', { name: 'Voice mode' })
+    expect(dialog).toHaveAttribute('aria-modal', 'false')
+
+    const beam = screen.getByTestId('voice-beam')
+    expect(beam).not.toHaveStyle({ transform: 'scaleX(1.2)' })
+    expect(beam.querySelectorAll('span')).toHaveLength(22)
+
+    const transcriptToggle = screen.getByRole('button', { name: /Transcript/ })
+    expect(transcriptToggle).toHaveAttribute('aria-expanded', 'false')
+    await user.click(transcriptToggle)
+
+    expect(screen.getByText('Try asking:')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Hide chat/ })).toHaveAttribute('aria-expanded', 'true')
   })
 })

@@ -1,96 +1,200 @@
-import { useState } from 'react'
+import { useEffect, useState, type PointerEvent } from 'react'
 import { atlasAreas } from '../data/atlas'
+import { profile } from '../data/portfolio'
 import { Container } from '../styles/PortfolioStyles'
 import {
   AtlasActions,
-  AtlasCanvas,
   AtlasHero,
-  AtlasHint,
   AtlasIntro,
-  AtlasNode,
-  ConnectionMap,
-  FocusCard,
-  FocusDetail,
-  FocusLabel,
-  FocusLink,
-  Identity,
-  IdentityCaption,
-  IdentityName,
-  NodeSignal,
-  NodeText,
   HeroLead,
   HeroStatus,
+  PillarBody,
+  PillarColumn,
+  PillarDescription,
+  PillarLink,
+  PillarProgress,
+  PillarStrip,
+  PillarTrigger,
 } from '../styles/AtlasStyles'
-import { profile } from '../data/portfolio'
 
-const positions = {
-  product: 'northwest',
-  systems: 'northeast',
-  craft: 'southwest',
-  people: 'southeast',
-} as const
+const CYCLE_DURATION_MS = 6000
+
+function getIstTime() {
+  try {
+    return new Intl.DateTimeFormat('en-IN', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+      timeZone: 'Asia/Kolkata',
+    }).format(new Date())
+  } catch {
+    return ''
+  }
+}
 
 export function SystemsAtlas() {
-  const [activeAreaId, setActiveAreaId] = useState<(typeof atlasAreas)[number]['id']>('product')
-  const activeArea = atlasAreas.find((area) => area.id === activeAreaId) ?? atlasAreas[0]
+  const [activeIndex, setActiveIndex] = useState(0)
+  const [cycleToken, setCycleToken] = useState(0)
+  const [paused, setPaused] = useState(false)
+  const [copied, setCopied] = useState(false)
+  const [localTime, setLocalTime] = useState(getIstTime)
+  const [reducedMotion, setReducedMotion] = useState(() =>
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      : false,
+  )
+
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const onChange = (event: MediaQueryListEvent) => setReducedMotion(event.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setLocalTime(getIstTime()), 30_000)
+    return () => window.clearInterval(timer)
+  }, [])
+
+  function selectArea(index: number) {
+    setActiveIndex(index)
+    setCycleToken((token) => token + 1)
+  }
+
+  function advanceArea() {
+    setActiveIndex((current) => (current + 1) % atlasAreas.length)
+    setCycleToken((token) => token + 1)
+  }
+
+  function handlePointerMove(event: PointerEvent<HTMLDivElement>) {
+    const rect = event.currentTarget.getBoundingClientRect()
+    event.currentTarget.style.setProperty('--spot-x', `${event.clientX - rect.left}px`)
+    event.currentTarget.style.setProperty('--spot-y', `${event.clientY - rect.top}px`)
+  }
+
+  async function handleCopyEmail() {
+    if (!navigator.clipboard?.writeText) return
+    try {
+      await navigator.clipboard.writeText(profile.email)
+      setCopied(true)
+      window.setTimeout(() => setCopied(false), 2000)
+    } catch {
+      // Clipboard blocked in restricted browser contexts.
+    }
+  }
+
+  const gridTracks = atlasAreas
+    .map((_, index) => (index === activeIndex ? '2.75fr' : '1fr'))
+    .join(' ')
 
   return (
     <Container>
       <AtlasHero id="top">
         <AtlasIntro>
           <div className="hero-copy">
-            <HeroStatus>Principal Engineer · UI Architect <span /> Hyderabad, India</HeroStatus>
+            <HeroStatus>
+              <span className="status-role">
+                <span className="live-dot" aria-hidden="true" />
+                Principal Engineer · UI Architect
+              </span>
+              <span className="sep" aria-hidden="true" />
+              <span>{profile.location}</span>
+              {localTime && (
+                <>
+                  <span className="sep" aria-hidden="true" />
+                  <span className="status-time">{localTime} IST</span>
+                </>
+              )}
+            </HeroStatus>
             <HeroLead>I help teams build clear, fast frontend products.</HeroLead>
-            <p>{profile.introduction}</p>
+            <p className="hero-description">{profile.introduction}</p>
             <AtlasActions>
-              <a className="primary" href="#work">Explore selected work <span aria-hidden="true">↘</span></a>
-              <a className="secondary" href="#contact">Talk through a challenge <span aria-hidden="true">↗</span></a>
+              <a className="primary" href="#work">
+                Explore selected work <span className="arrow" aria-hidden="true">↘</span>
+              </a>
+              <a href="#contact">
+                Talk through a challenge <span className="arrow" aria-hidden="true">↗</span>
+              </a>
+              <button type="button" onClick={() => void handleCopyEmail()} data-copied={copied}>
+                {copied ? 'Email copied ✓' : 'Copy email'}
+              </button>
             </AtlasActions>
           </div>
         </AtlasIntro>
-        <AtlasCanvas>
-          <ConnectionMap viewBox="0 0 1000 620" preserveAspectRatio="none" aria-hidden="true">
-            <path data-active={activeAreaId === 'product'} d="M170 100 C285 110 350 210 445 278" />
-            <path data-active={activeAreaId === 'systems'} d="M830 105 C720 120 650 210 555 278" />
-            <path data-active={activeAreaId === 'craft'} d="M190 520 C300 505 360 405 445 342" />
-            <path data-active={activeAreaId === 'people'} d="M810 520 C700 500 640 405 555 342" />
-          </ConnectionMap>
 
-          <Identity>
-            <IdentityName aria-label="Ashis Sarthak Singh">
-              <span>Ashis</span>
-              <span>Sarthak Singh</span>
-            </IdentityName>
-            <IdentityCaption>Build the whole system. Sweat the interface.</IdentityCaption>
-          </Identity>
+        <PillarStrip
+          role="region"
+          aria-label="Core focus areas"
+          style={{ ['--pillar-tracks' as string]: gridTracks }}
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+          onFocus={() => setPaused(true)}
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) {
+              setPaused(false)
+            }
+          }}
+          onPointerMove={handlePointerMove}
+        >
+          {atlasAreas.map((area, index) => {
+            const isActive = index === activeIndex
+            const isDone = index < activeIndex
 
-          {atlasAreas.map((area) => (
-            <AtlasNode
-              key={area.id}
-              type="button"
-              $position={positions[area.id]}
-              $active={area.id === activeAreaId}
-              aria-pressed={area.id === activeAreaId}
-              aria-controls="atlas-focus"
-              onClick={() => {
-                setActiveAreaId(area.id)
-                document.getElementById(area.destination.slice(1))?.scrollIntoView?.({ block: 'start' })
-              }}
-            >
-              <NodeSignal aria-hidden="true" />
-              <NodeText>
-                {area.label}
-              </NodeText>
-            </AtlasNode>
-          ))}
-          <AtlasHint>Select a point to explore my approach</AtlasHint>
-        </AtlasCanvas>
+            return (
+              <PillarColumn
+                key={area.id}
+                $active={isActive}
+                onMouseEnter={() => {
+                  if (typeof window.matchMedia === 'function' && window.matchMedia('(min-width: 761px)').matches) {
+                    selectArea(index)
+                  }
+                }}
+                onClick={(event) => {
+                  if ((event.target as HTMLElement).closest('a, button')) return
+                  selectArea(index)
+                }}
+              >
+                <PillarTrigger
+                  type="button"
+                  $active={isActive}
+                  aria-pressed={isActive}
+                  aria-controls={`pillar-panel-${area.id}`}
+                  onClick={() => selectArea(index)}
+                >
+                  {area.label}
+                </PillarTrigger>
 
-        <FocusCard id="atlas-focus" aria-live="polite">
-          <FocusLabel>{activeArea.label}</FocusLabel>
-          <FocusDetail>{activeArea.detail}</FocusDetail>
-          <FocusLink href={activeArea.destination}>{activeArea.link} ↗</FocusLink>
-        </FocusCard>
+                <PillarBody
+                  id={`pillar-panel-${area.id}`}
+                  $active={isActive}
+                  aria-hidden={!isActive}
+                >
+                  <PillarDescription>{area.detail}</PillarDescription>
+                  <PillarLink
+                    href={area.destination}
+                    tabIndex={isActive ? 0 : -1}
+                  >
+                    {area.link} <span aria-hidden="true">↗</span>
+                  </PillarLink>
+                </PillarBody>
+
+                <PillarProgress
+                  aria-hidden="true"
+                  $active={isActive}
+                  $done={isDone}
+                  $paused={paused || reducedMotion}
+                  $durationMs={CYCLE_DURATION_MS}
+                >
+                  <span
+                    key={isActive ? `${index}-${cycleToken}` : index}
+                    onAnimationEnd={isActive && !reducedMotion ? advanceArea : undefined}
+                  />
+                </PillarProgress>
+              </PillarColumn>
+            )
+          })}
+        </PillarStrip>
       </AtlasHero>
     </Container>
   )
