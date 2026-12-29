@@ -38,14 +38,16 @@ export function HowIHelp() {
             <HelpItem key={strength.title}>
               <h3>{strength.title}</h3>
               <p>{strength.description}</p>
-              <a href={strength.href}>{strength.evidence} <span aria-hidden="true">↗</span></a>
+              <a href={strength.href}>
+                {strength.evidence} <span aria-hidden="true">↗</span>
+              </a>
             </HelpItem>
           ))}
         </HelpGrid>
         <ImpactBar aria-label="Selected delivery experience">
           <ImpactItem>
-            <strong>90%</strong>
-            <span>faster application delivery reported after AI-assisted frontend workflows</span>
+            <strong>13+ yrs</strong>
+            <span>building web applications across banking, analytics, and SaaS platforms</span>
           </ImpactItem>
           <ImpactItem>
             <strong>4–5</strong>

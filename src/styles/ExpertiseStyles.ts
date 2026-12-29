@@ -11,7 +11,7 @@ export const PracticeGrid = styled.div`
 `
 
 export const PracticeArea = styled.article`
-  padding: 20px 20px 22px 0;
+  padding: 22px 20px 24px 0;
   border-bottom: 1px solid var(--rule);
 
   &:nth-child(odd) {
@@ -23,7 +23,7 @@ export const PracticeArea = styled.article`
     margin-bottom: 13px;
     color: var(--accent);
     font-family: var(--display);
-    font-size: 1.35rem;
+    font-size: 1.4rem;
   }
 
   @media (max-width: 650px) {
@@ -36,13 +36,20 @@ export const PracticeArea = styled.article`
 export const CapabilityList = styled.div`
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
+  gap: 8px;
 `
 
 export const Capability = styled.span`
-  padding: 5px 8px;
+  padding: 6px 10px;
   border: 1px solid var(--rule);
-  border-radius: 3px;
+  border-radius: 4px;
   color: var(--muted);
-  font-size: 0.69rem;
+  font-size: 0.78rem;
+  transition: border-color 180ms ease, color 180ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+
+  &:hover {
+    border-color: var(--accent);
+    color: var(--ink);
+    transform: translateY(-1px);
+  }
 `

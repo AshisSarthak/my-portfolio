@@ -14,6 +14,12 @@ export const GlobalStyles = createGlobalStyle`
     --accent-hover: ${({ theme }) => theme.accentSecondary};
     --on-accent: ${({ theme }) => theme.buttonText};
     --rule: ${({ theme }) => theme.border};
+    --subtle-rule: ${({ theme }) => theme.subtleBorder};
+    --status-ok: ${({ theme }) => theme.statusSuccess};
+    --status-warn: ${({ theme }) => theme.statusWarning};
+    --error-bg: ${({ theme }) => theme.statusErrorBg};
+    --error-border: ${({ theme }) => theme.statusErrorBorder};
+    --error-text: ${({ theme }) => theme.statusErrorText};
     --atlas-surface: ${({ theme }) => theme.surface};
     --atlas-active: ${({ theme }) => theme.surfaceStrong};
     --atlas-dot: ${({ theme }) => `${theme.accent}30`};
@@ -31,6 +37,7 @@ export const GlobalStyles = createGlobalStyle`
   html {
     scroll-behavior: smooth;
     scroll-padding-top: 6rem;
+    scrollbar-gutter: stable;
   }
 
   body {
@@ -43,9 +50,27 @@ export const GlobalStyles = createGlobalStyle`
     line-height: 1.6;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
+    transition: background-color 340ms cubic-bezier(0.22, 1, 0.36, 1), color 340ms ease;
   }
 
-  button, select, a {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+
+  ::view-transition-new(root) {
+    clip-path: circle(0% at var(--vt-x, 92%) var(--vt-y, 34px));
+    animation: vt-theme-reveal 560ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  @keyframes vt-theme-reveal {
+    to {
+      clip-path: circle(150% at var(--vt-x, 92%) var(--vt-y, 34px));
+    }
+  }
+
+  button, select, input, textarea, a {
     font: inherit;
   }
 
@@ -53,9 +78,9 @@ export const GlobalStyles = createGlobalStyle`
     color: inherit;
   }
 
-  button:focus-visible, select:focus-visible, a:focus-visible {
-    outline: 3px solid var(--accent);
-    outline-offset: 4px;
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
   }
 
   ::selection {
@@ -63,17 +88,13 @@ export const GlobalStyles = createGlobalStyle`
     background: var(--accent);
   }
 
-  :focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 4px;
-  }
-
   .section-index {
     padding-top: 5px;
     color: var(--accent);
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     font-weight: 700;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
   }
 
   @media (max-width: 700px) {
@@ -88,6 +109,11 @@ export const GlobalStyles = createGlobalStyle`
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
+    }
+
+    ::view-transition-new(root) {
+      animation: none !important;
+      clip-path: none !important;
     }
   }
 `

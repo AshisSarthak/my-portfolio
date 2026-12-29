@@ -1,78 +1,149 @@
-import styled from 'styled-components'
+import styled, { css, keyframes } from 'styled-components'
+
+const heroLift = keyframes`
+  from {
+    transform: translateY(10px);
+  }
+  to {
+    transform: translateY(0);
+  }
+`
+
+const livePulse = keyframes`
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.84);
+  }
+`
 
 export const AtlasHero = styled.section`
-  padding: clamp(34px, 5vw, 64px) 0 0;
+  padding: clamp(28px, 4vw, 48px) 0 8px;
+  scroll-margin-top: 5rem;
 `
 
 export const AtlasIntro = styled.div`
-  margin-bottom: clamp(24px, 4vw, 42px);
-
-  p {
-    margin: 0;
-    color: var(--muted);
-    font-size: 0.88rem;
-    line-height: 1.7;
-  }
+  margin-bottom: clamp(20px, 2.8vw, 30px);
 
   .hero-copy {
-    max-width: 860px;
+    max-width: 780px;
+  }
+
+  .hero-description {
+    max-width: 640px;
+    margin: 0;
+    color: var(--muted);
+    font-size: clamp(0.95rem, 1.25vw, 1.05rem);
+    line-height: 1.62;
+    animation: ${heroLift} 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   @media (max-width: 700px) {
-    margin-bottom: 25px;
+    margin-bottom: 20px;
   }
 `
 
 export const HeroStatus = styled.p`
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 9px;
-  margin-bottom: 12px !important;
-  color: var(--accent) !important;
-  font-size: 0.68rem !important;
-  font-weight: 750;
-  letter-spacing: 0.1em;
+  gap: 6px 12px;
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
+  animation: ${heroLift} 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
 
-  span {
-    width: 4px;
-    height: 4px;
+  .status-role {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--accent);
+  }
+
+  .live-dot {
+    width: 7px;
+    height: 7px;
+    flex: 0 0 auto;
     border-radius: 50%;
-    background: var(--muted);
+    background: var(--status-ok);
+    box-shadow: 0 0 10px color-mix(in srgb, var(--status-ok) 60%, transparent);
+    animation: ${livePulse} 2.4s ease-in-out infinite;
+  }
+
+  .status-time {
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+  }
+
+  span.sep {
+    width: 3px;
+    height: 3px;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    background: var(--rule);
+  }
+
+  @media (max-width: 520px) {
+    gap: 4px 10px;
+
+    span.sep:nth-of-type(2) {
+      display: none;
+    }
   }
 `
 
-export const HeroLead = styled.h2`
-  max-width: 760px;
-  margin: 0 0 12px !important;
-  color: var(--ink) !important;
+export const HeroLead = styled.h1`
+  max-width: 780px;
+  margin: 0 0 12px;
+  color: var(--ink);
   font-family: var(--display);
-  font-size: clamp(2.35rem, 4.5vw, 3.8rem) !important;
+  font-size: clamp(2.35rem, 4.8vw, 3.9rem);
   font-weight: 500;
-  letter-spacing: -0.05em;
-  line-height: 1.03 !important;
+  letter-spacing: -0.045em;
+  line-height: 1.03;
+  animation: ${heroLift} 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
 `
 
 export const AtlasActions = styled.div`
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  margin-top: 21px;
+  margin-top: 18px;
+  animation: ${heroLift} 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
 
-  a {
+  a,
+  button {
     display: inline-flex;
-    min-height: 42px;
+    min-height: 44px;
     align-items: center;
     justify-content: center;
-    gap: 12px;
-    padding: 0 14px;
+    gap: 9px;
+    padding: 0 18px;
     border: 1px solid var(--rule);
-    border-radius: 4px;
+    border-radius: 7px;
+    background: transparent;
     color: var(--ink);
-    font-size: 0.74rem;
-    font-weight: 700;
+    cursor: pointer;
+    font-size: 0.84rem;
+    font-weight: 650;
     text-decoration: none;
-    transition: border-color 160ms ease, color 160ms ease, background 160ms ease;
+    transition:
+      border-color 200ms ease,
+      color 200ms ease,
+      background-color 200ms ease,
+      transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 220ms ease;
+  }
+
+  .arrow {
+    display: inline-block;
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   a.primary {
@@ -81,246 +152,241 @@ export const AtlasActions = styled.div`
     color: var(--on-accent);
   }
 
-  a:hover {
+  a:hover,
+  button:hover {
     border-color: var(--accent);
     color: var(--accent);
+    transform: translateY(-1px);
+  }
+
+  a:hover .arrow {
+    transform: translate(2px, -1px);
   }
 
   a.primary:hover {
     background: var(--accent-hover);
+    border-color: var(--accent-hover);
     color: var(--on-accent);
+    box-shadow: 0 10px 28px color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+
+  button[data-copied='true'] {
+    border-color: var(--status-ok);
+    color: var(--status-ok);
   }
 `
 
-export const AtlasCanvas = styled.div`
+export const PillarStrip = styled.div`
   position: relative;
-  min-height: clamp(420px, 36vw, 510px);
+  display: grid;
+  grid-template-columns: var(--pillar-tracks, 2.75fr 1fr 1fr 1fr);
   overflow: hidden;
   border: 1px solid var(--rule);
-  background-color: var(--atlas-surface);
-  background-image:
-    radial-gradient(var(--atlas-dot) 0.7px, transparent 0.7px),
-    radial-gradient(ellipse at 50% 47%, var(--atlas-halo), transparent 49%);
-  background-size: 21px 21px, 100% 100%;
-  isolation: isolate;
+  border-radius: 14px;
+  background: var(--surface);
+  transition: grid-template-columns 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: ${heroLift} 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
 
-  @media (max-width: 700px) {
-    min-height: 430px;
+  &::before {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      340px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+      var(--atlas-halo),
+      transparent 70%
+    );
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 280ms ease;
+    content: '';
+  }
+
+  &:hover::before {
+    opacity: 1;
+  }
+
+  @media (max-width: 760px) {
+    grid-template-columns: 1fr;
   }
 `
 
-export const ConnectionMap = styled.svg`
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  pointer-events: none;
+export const PillarColumn = styled.div<{ $active: boolean }>`
+  position: relative;
+  z-index: 1;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 14px 18px 16px;
+  border-right: 1px solid var(--rule);
+  background: ${({ $active }) =>
+    $active
+      ? 'linear-gradient(155deg, color-mix(in srgb, var(--accent) 10%, transparent), transparent 68%)'
+      : 'transparent'};
+  cursor: pointer;
+  transition: background 280ms ease;
 
-  path {
-    fill: none;
-    stroke: var(--atlas-line);
-    stroke-width: 1;
-    stroke-dasharray: 4 7;
-    transition: stroke 180ms ease, stroke-width 180ms ease;
+  &:last-child {
+    border-right: 0;
   }
 
-  path[data-active='true'] {
-    stroke: var(--accent);
-    stroke-width: 1.7;
-    animation: map-flow 18s linear infinite;
+  &:hover {
+    background: ${({ $active }) =>
+      $active
+        ? 'linear-gradient(155deg, color-mix(in srgb, var(--accent) 12%, transparent), transparent 68%)'
+        : 'color-mix(in srgb, var(--accent) 5%, transparent)'};
   }
 
-  @keyframes map-flow {
-    to {
-      stroke-dashoffset: -110;
+  @media (min-width: 761px) {
+    height: 150px;
+    overflow: hidden;
+    padding: 16px 20px 18px;
+  }
+
+  @media (max-width: 760px) {
+    gap: ${({ $active }) => ($active ? '8px' : '0')};
+    padding: 13px 16px 14px;
+    border-right: 0;
+    border-bottom: 1px solid var(--rule);
+
+    &:last-child {
+      border-bottom: 0;
     }
+  }
+`
+
+export const PillarTrigger = styled.button<{ $active: boolean }>`
+  display: inline-flex;
+  width: fit-content;
+  max-width: 100%;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: ${({ $active }) => ($active ? 'var(--accent)' : 'var(--ink)')};
+  cursor: pointer;
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-align: left;
+  white-space: nowrap;
+  transition: color 240ms ease;
+
+  &:hover {
+    color: var(--accent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
+`
+
+export const PillarBody = styled.div<{ $active: boolean }>`
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  overflow: hidden;
+  max-height: ${({ $active }) => ($active ? '140px' : '0')};
+  opacity: ${({ $active }) => ($active ? 1 : 0)};
+  transform: ${({ $active }) => ($active ? 'translateY(0)' : 'translateY(5px)')};
+  pointer-events: ${({ $active }) => ($active ? 'auto' : 'none')};
+  transition:
+    opacity 240ms cubic-bezier(0.22, 1, 0.36, 1) ${({ $active }) => ($active ? '110ms' : '0ms')},
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1) ${({ $active }) => ($active ? '110ms' : '0ms')},
+    max-height 320ms cubic-bezier(0.22, 1, 0.36, 1);
+
+  @media (min-width: 761px) {
+    max-height: none;
+  }
+`
+
+export const PillarDescription = styled.p`
+  max-width: 460px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
+`
+
+export const PillarLink = styled.a`
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 650;
+  text-decoration: none;
+  text-underline-offset: 4px;
+  white-space: nowrap;
+  transition: color 180ms ease;
+
+  span {
+    display: inline-block;
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  &:hover {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+  }
+
+  &:hover span {
+    transform: translate(2px, -2px);
+  }
+`
+
+const pillarFill = keyframes`
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+`
+
+export const PillarProgress = styled.div<{
+  $active: boolean
+  $done: boolean
+  $paused: boolean
+  $durationMs: number
+}>`
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background: var(--subtle-rule);
+  overflow: hidden;
+
+  span {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: var(--accent);
+    transform-origin: left center;
+    transform: ${({ $done }) => ($done ? 'scaleX(1)' : 'scaleX(0)')};
+    opacity: ${({ $active, $done }) => ($active ? 1 : $done ? 0.38 : 0)};
+    ${({ $active, $durationMs }) =>
+      $active
+        ? css`
+            animation: ${pillarFill} ${$durationMs}ms linear forwards;
+          `
+        : css`
+            animation: none;
+          `}
+    animation-play-state: ${({ $paused }) => ($paused ? 'paused' : 'running')};
+    transition: opacity 240ms ease;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    path[data-active='true'] {
+    span {
       animation: none;
+      transform: ${({ $active, $done }) => ($active || $done ? 'scaleX(1)' : 'scaleX(0)')};
     }
-  }
-`
-
-export const Identity = styled.div`
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  z-index: 1;
-  width: max-content;
-  max-width: 90%;
-  text-align: center;
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-`
-
-export const IdentityName = styled.h1`
-  display: grid;
-  margin: 0;
-  color: var(--ink);
-  font-family: var(--display);
-  font-size: clamp(2.1rem, 3.6vw, 3.2rem);
-  font-weight: 500;
-  line-height: 0.76;
-  letter-spacing: -0.105em;
-  text-transform: uppercase;
-
-  span:last-child {
-    color: var(--accent);
-    font-size: 0.667em;
-    line-height: 1;
-    letter-spacing: 0.055em;
-  }
-
-  @media (max-width: 700px) {
-    font-size: clamp(1.9rem, 7vw, 2.7rem);
-  }
-`
-
-export const IdentityCaption = styled.p`
-  margin: 17px 0 0;
-  color: var(--muted);
-  font-size: clamp(0.65rem, 1.2vw, 0.76rem);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-`
-
-export const AtlasNode = styled.button<{ $position: string; $active: boolean }>`
-  position: absolute;
-  z-index: 2;
-  ${({ $position }) =>
-    $position === 'northwest'
-      ? 'top: 12%; left: 11%;'
-      : $position === 'northeast'
-        ? 'top: 14%; right: 12%;'
-        : $position === 'southwest'
-          ? 'bottom: 15%; left: 14%;'
-          : 'right: 11%; bottom: 14%;'}
-  display: grid;
-  grid-template-columns: 19px auto;
-  align-items: center;
-  gap: 8px;
-  min-height: 48px;
-  padding: 7px 12px 7px 8px;
-  border: 1px solid ${({ $active }) => ($active ? 'var(--accent)' : 'var(--rule)')};
-  border-radius: 999px;
-  background: ${({ $active }) => ($active ? 'var(--atlas-active)' : 'var(--atlas-surface)')};
-  color: var(--ink);
-  cursor: pointer;
-  text-align: left;
-  box-shadow: ${({ $active }) => ($active ? '0 0 35px var(--atlas-halo)' : 'none')};
-  transition: border-color 180ms ease, background 180ms ease, transform 180ms ease;
-
-  &:hover {
-    border-color: var(--accent);
-    transform: translateY(-2px);
-  }
-
-  &[aria-pressed='true'] {
-    color: var(--accent);
-  }
-
-  @media (max-width: 700px) {
-    ${({ $position }) =>
-      $position === 'northwest'
-        ? 'top: 8%; left: 5%;'
-        : $position === 'northeast'
-          ? 'top: 8%; right: 5%;'
-          : $position === 'southwest'
-            ? 'bottom: 20%; left: 5%;'
-            : 'right: 5%; bottom: 20%;'}
-    grid-template-columns: 15px auto;
-    gap: 7px;
-    min-height: 41px;
-    padding: 5px 9px 5px 6px;
-  }
-`
-
-export const NodeSignal = styled.span`
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 17px;
-  height: 17px;
-  border: 1px solid currentColor;
-  border-radius: 50%;
-
-  &::after {
-    content: '';
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: currentColor;
-  }
-`
-
-export const NodeText = styled.span`
-  display: block;
-  font-size: 0.73rem;
-  font-weight: 700;
-  line-height: 1.2;
-
-  @media (max-width: 700px) {
-    font-size: 0.65rem;
-  }
-`
-
-export const AtlasHint = styled.p`
-  position: absolute;
-  right: 18px;
-  bottom: 16px;
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.61rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-`
-
-export const FocusCard = styled.div`
-  display: grid;
-  grid-template-columns: 180px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 25px;
-  padding: 24px 0;
-  border-bottom: 1px solid var(--rule);
-
-  @media (max-width: 700px) {
-    grid-template-columns: 1fr;
-    gap: 8px;
-  }
-`
-
-export const FocusLabel = styled.p`
-  margin: 0;
-  color: var(--accent);
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-`
-
-export const FocusDetail = styled.p`
-  max-width: 680px;
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.84rem;
-  line-height: 1.7;
-`
-
-export const FocusLink = styled.a`
-  color: var(--ink);
-  font-size: 0.75rem;
-  text-decoration-color: var(--accent);
-  text-underline-offset: 4px;
-  white-space: nowrap;
-
-  &:hover {
-    color: var(--accent);
-  }
-
-  @media (max-width: 700px) {
-    justify-self: start;
   }
 `

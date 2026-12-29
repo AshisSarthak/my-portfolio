@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { profile, work } from '../data/portfolio'
+import { lockBodyScroll } from '../utils/scrollLock'
 import type { ThemeName } from '../theme'
-import { appPath, isAppRoute } from '../paths'
 import {
   PaletteDialog,
   PaletteEmpty,
@@ -10,6 +10,7 @@ import {
   PaletteGroupLabel,
   PaletteItem,
   PaletteItems,
+  PaletteList,
   PaletteOverlay,
   PaletteSearch,
 } from '../styles/CommandPaletteStyles'
@@ -17,7 +18,8 @@ import {
 interface CommandPaletteProps {
   open: boolean
   onClose: () => void
-  onOpen?: () => void
+  onNavigate?: (route: '/' | '/playground', hash?: string) => void
+  isPlaygroundRoute?: boolean
   themeName: ThemeName
   onThemeChange: (themeName: ThemeName) => void
 }
@@ -29,14 +31,15 @@ interface PaletteCommand {
   icon: string
   group: 'NAVIGATE' | 'PROJECTS' | 'QUICK ACTIONS'
   searchText: string
-  action: 'navigate' | 'theme' | 'copy-email' | 'easter-egg'
+  action: 'navigate' | 'theme' | 'copy-email' | 'resume' | 'easter-egg'
   target?: string
 }
 
 export function CommandPalette({
   open,
   onClose,
-  onOpen,
+  onNavigate,
+  isPlaygroundRoute = false,
   themeName,
   onThemeChange,
 }: CommandPaletteProps) {
@@ -45,32 +48,53 @@ export function CommandPalette({
   const [query, setQuery] = useState('')
   const [selectedIndex, setSelectedIndex] = useState(0)
   const [feedback, setFeedback] = useState('')
-  const isPlaygroundRoute = isAppRoute(window.location.pathname, 'playground')
+  const [exiting, setExiting] = useState(false)
+  const [isVisible, setIsVisible] = useState(false)
+  const [prevOpen, setPrevOpen] = useState(open)
 
-  const commands: PaletteCommand[] = useMemo(() => [
-    ...(isPlaygroundRoute
-      ? [{ id: 'home', label: 'Back to portfolio home', hint: 'Home', icon: '⌂', group: 'NAVIGATE' as const, searchText: 'home portfolio main', action: 'navigate' as const, target: '/' }]
-      : []),
-    { id: 'playground', label: 'Open Playground', hint: 'Interactive lab', icon: '⌘', group: 'NAVIGATE', searchText: 'playground lab interactive', action: 'navigate', target: 'playground' },
-    { id: 'work', label: 'Selected work', hint: 'Projects', icon: '↗', group: 'NAVIGATE', searchText: 'work projects portfolio', action: 'navigate', target: 'work' },
-    { id: 'career', label: 'Career journey', hint: 'Experience', icon: '⌁', group: 'NAVIGATE', searchText: 'career journey experience', action: 'navigate', target: 'career' },
-    { id: 'services', label: 'How I help', hint: 'Ways I add value', icon: '✳', group: 'NAVIGATE', searchText: 'help services value architecture teams', action: 'navigate', target: 'services' },
-    { id: 'approach', label: 'Engineering approach', hint: 'Expertise', icon: '⌘', group: 'NAVIGATE', searchText: 'approach expertise skills', action: 'navigate', target: 'approach' },
-    { id: 'contact', label: 'Contact', hint: 'Get in touch', icon: '@', group: 'NAVIGATE', searchText: 'contact email', action: 'navigate', target: 'contact' },
-    ...work.map((project) => ({
-      id: project.id,
-      label: project.organization,
-      hint: project.category,
-      icon: project.number,
-      group: 'PROJECTS' as const,
-      searchText: `${project.organization} ${project.title} ${project.description}`,
-      action: 'navigate' as const,
-      target: project.id,
-    })),
-    { id: 'theme', label: `Switch to ${themeName === 'dark' ? 'light' : 'dark'} theme`, hint: 'Appearance', icon: '◐', group: 'QUICK ACTIONS', searchText: 'theme dark light appearance', action: 'theme' },
-    { id: 'email', label: 'Copy email address', hint: profile.email, icon: '✉', group: 'QUICK ACTIONS', searchText: `copy email address ${profile.email}`, action: 'copy-email' },
-    { id: 'easter-egg', label: 'Surprise me', hint: 'A little secret', icon: '✳', group: 'QUICK ACTIONS', searchText: 'surprise easter egg secret', action: 'easter-egg' },
-  ], [isPlaygroundRoute, themeName])
+  if (prevOpen !== open) {
+    setPrevOpen(open)
+    setExiting(!open)
+    if (!open) setIsVisible(false)
+  }
+
+  useEffect(() => {
+    if (open) {
+      const frame = window.requestAnimationFrame(() => setIsVisible(true))
+      return () => window.cancelAnimationFrame(frame)
+    }
+    const timer = window.setTimeout(() => setExiting(false), 240)
+    return () => window.clearTimeout(timer)
+  }, [open])
+
+  const commands: PaletteCommand[] = useMemo(() => {
+    if (!open && !exiting) return []
+    return [
+      ...(isPlaygroundRoute
+        ? [{ id: 'home', label: 'Back to portfolio home', hint: 'Home', icon: '⌂', group: 'NAVIGATE' as const, searchText: 'home portfolio main', action: 'navigate' as const, target: '/' }]
+        : []),
+      { id: 'playground', label: 'Open Playground', hint: 'Interactive lab', icon: '⌘', group: 'NAVIGATE', searchText: 'playground lab interactive', action: 'navigate', target: 'playground' },
+      { id: 'work', label: 'Selected work', hint: 'Projects', icon: '↗', group: 'NAVIGATE', searchText: 'work projects portfolio', action: 'navigate', target: 'work' },
+      { id: 'career', label: 'Career journey', hint: 'Experience', icon: '⌁', group: 'NAVIGATE', searchText: 'career journey experience', action: 'navigate', target: 'career' },
+      { id: 'services', label: 'How I help', hint: 'Ways I add value', icon: '✳', group: 'NAVIGATE', searchText: 'help services value architecture teams', action: 'navigate', target: 'services' },
+      { id: 'approach', label: 'Engineering approach', hint: 'Expertise', icon: '⌘', group: 'NAVIGATE', searchText: 'approach expertise skills', action: 'navigate', target: 'approach' },
+      { id: 'contact', label: 'Contact', hint: 'Get in touch', icon: '@', group: 'NAVIGATE', searchText: 'contact email', action: 'navigate', target: 'contact' },
+      ...work.map((project) => ({
+        id: project.id,
+        label: project.organization,
+        hint: project.category,
+        icon: project.number,
+        group: 'PROJECTS' as const,
+        searchText: `${project.organization} ${project.title} ${project.description}`,
+        action: 'navigate' as const,
+        target: project.id,
+      })),
+      { id: 'resume', label: 'Open Resume PDF', hint: 'CV', icon: '↓', group: 'QUICK ACTIONS', searchText: 'resume cv pdf download', action: 'resume' },
+      { id: 'theme', label: `Switch to ${themeName === 'dark' ? 'light' : 'dark'} theme`, hint: 'Appearance', icon: '◐', group: 'QUICK ACTIONS', searchText: 'theme dark light appearance', action: 'theme' },
+      { id: 'email', label: 'Copy email address', hint: profile.email, icon: '✉', group: 'QUICK ACTIONS', searchText: `copy email address ${profile.email}`, action: 'copy-email' },
+      { id: 'easter-egg', label: 'Surprise me', hint: 'A little secret', icon: '✳', group: 'QUICK ACTIONS', searchText: 'surprise easter egg secret', action: 'easter-egg' },
+    ]
+  }, [exiting, isPlaygroundRoute, open, themeName])
 
   const filteredCommands = commands.filter((command) =>
     `${command.label} ${command.hint} ${command.searchText}`.toLowerCase().includes(query.trim().toLowerCase()),
@@ -84,12 +108,6 @@ export function CommandPalette({
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
-        event.preventDefault()
-        if (open) closePalette()
-        else onOpen?.()
-        return
-      }
       if (open && event.key === 'Escape') {
         event.preventDefault()
         closePalette()
@@ -98,15 +116,14 @@ export function CommandPalette({
 
     document.addEventListener('keydown', handleKeyDown)
     return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [closePalette, onOpen, open])
+  }, [closePalette, open])
 
   useEffect(() => {
     if (!open) return
 
     const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    searchRef.current?.focus()
+    const unlockScroll = lockBodyScroll()
+    searchRef.current?.focus({ preventScroll: true })
 
     function trapTab(event: KeyboardEvent) {
       if (event.key !== 'Tab') return
@@ -127,9 +144,9 @@ export function CommandPalette({
 
     document.addEventListener('keydown', trapTab)
     return () => {
-      document.body.style.overflow = previousOverflow
+      unlockScroll()
       document.removeEventListener('keydown', trapTab)
-      previousFocus?.focus()
+      previousFocus?.focus({ preventScroll: true })
     }
   }, [open])
 
@@ -137,21 +154,19 @@ export function CommandPalette({
     setFeedback('')
     if (command.action === 'navigate' && command.target) {
       if (command.target === '/') {
-        window.location.assign(appPath('/'))
+        onNavigate?.('/')
+        closePalette()
         return
       }
       if (command.target === 'playground') {
-        window.location.assign(appPath('/playground'))
+        onNavigate?.('/playground')
+        closePalette()
         return
       }
-      const target = document.getElementById(command.target)
-      if (!target) {
-        window.location.assign(appPath(`/#${command.target}`))
-        return
-      }
-      if (typeof target.scrollIntoView === 'function') {
-        target.scrollIntoView({ behavior: 'smooth', block: 'start' })
-      }
+      onNavigate?.('/', command.target)
+      closePalette()
+    } else if (command.action === 'resume') {
+      window.open(profile.resumeUrl, '_blank', 'noreferrer')
       closePalette()
     } else if (command.action === 'theme') {
       onThemeChange(themeName === 'dark' ? 'light' : 'dark')
@@ -185,20 +200,24 @@ export function CommandPalette({
     }
   }
 
+  if (!open && !exiting) return null
+
   const groups = ['NAVIGATE', 'PROJECTS', 'QUICK ACTIONS'] as const
 
   return (
     <PaletteOverlay
-      hidden={!open}
+      data-open={isVisible && open}
+      data-interactive={open}
+      aria-hidden={!open}
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) closePalette()
       }}
     >
       <PaletteDialog
         ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-label="Command palette"
+        role={open ? 'dialog' : undefined}
+        aria-modal={open ? 'true' : undefined}
+        aria-label={open ? 'Command palette' : undefined}
         onKeyDown={handlePaletteKeyDown}
       >
         <PaletteSearch>
@@ -215,34 +234,39 @@ export function CommandPalette({
           />
           <kbd>ESC</kbd>
         </PaletteSearch>
-        {groups.map((group) => {
-          const groupCommands = filteredCommands.filter((command) => command.group === group)
-          if (groupCommands.length === 0) return null
-          return (
-            <section key={group} aria-label={group}>
-              <PaletteGroupLabel>{group}</PaletteGroupLabel>
-              <PaletteItems>
-                {groupCommands.map((command) => {
-                  const index = filteredCommands.indexOf(command)
-                  return (
-                    <PaletteItem
-                      key={command.id}
-                      type="button"
-                      $selected={selectedIndex === index}
-                      aria-current={selectedIndex === index ? 'true' : undefined}
-                      onMouseEnter={() => setSelectedIndex(index)}
-                      onClick={() => void runCommand(command)}
-                    >
-                      <span className="item-label"><span className="item-icon">{command.icon}</span>{command.label}</span>
-                      <span className="item-hint">{command.hint}</span>
-                    </PaletteItem>
-                  )
-                })}
-              </PaletteItems>
-            </section>
-          )
-        })}
-        {filteredCommands.length === 0 && <PaletteEmpty>No matching commands. Try another search.</PaletteEmpty>}
+        <PaletteList>
+          {groups.map((group) => {
+            const groupCommands = filteredCommands.filter((command) => command.group === group)
+            if (groupCommands.length === 0) return null
+            return (
+              <section key={group} aria-label={group}>
+                <PaletteGroupLabel>{group}</PaletteGroupLabel>
+                <PaletteItems>
+                  {groupCommands.map((command) => {
+                    const index = filteredCommands.indexOf(command)
+                    return (
+                      <PaletteItem
+                        key={command.id}
+                        type="button"
+                        $selected={selectedIndex === index}
+                        aria-current={selectedIndex === index ? 'true' : undefined}
+                        onMouseEnter={() => setSelectedIndex(index)}
+                        onClick={() => void runCommand(command)}
+                      >
+                        <span className="item-label">
+                          <span className="item-icon">{command.icon}</span>
+                          {command.label}
+                        </span>
+                        <span className="item-hint">{command.hint}</span>
+                      </PaletteItem>
+                    )
+                  })}
+                </PaletteItems>
+              </section>
+            )
+          })}
+          {filteredCommands.length === 0 && <PaletteEmpty>No matching commands. Try another search.</PaletteEmpty>}
+        </PaletteList>
         {feedback && <PaletteFeedback role="status">{feedback}</PaletteFeedback>}
         <PaletteFooter>
           <span><kbd>↑</kbd><kbd>↓</kbd> Navigate</span>

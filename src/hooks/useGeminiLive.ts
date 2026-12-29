@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { LIVE_MODEL, voiceSystemInstruction } from '../data/portfolioFacts'
 import { appPath } from '../paths'
 
 export type LiveVoiceState = 'idle' | 'connecting' | 'listening' | 'thinking' | 'speaking'
@@ -91,6 +92,9 @@ export function useGeminiLive({ onUserTranscript, onAssistantTranscript }: UseGe
   const audioContextRef = useRef<AudioContext | null>(null)
   const sourceRef = useRef<MediaStreamAudioSourceNode | null>(null)
   const processorRef = useRef<AudioWorkletNode | null>(null)
+  const analyserRef = useRef<AnalyserNode | null>(null)
+  const analyserDataRef = useRef<Uint8Array<ArrayBuffer> | null>(null)
+  const playbackMeterRafRef = useRef<number | null>(null)
   const playbackTimeRef = useRef(0)
   const onUserTranscriptRef = useRef(onUserTranscript)
   const onAssistantTranscriptRef = useRef(onAssistantTranscript)
@@ -109,10 +113,53 @@ export function useGeminiLive({ onUserTranscript, onAssistantTranscript }: UseGe
     setAudioLevel(boundedLevel)
   }, [])
 
+  const stopPlaybackMeter = useCallback(() => {
+    if (playbackMeterRafRef.current !== null) {
+      window.cancelAnimationFrame(playbackMeterRafRef.current)
+      playbackMeterRafRef.current = null
+    }
+  }, [])
+
+  const startPlaybackMeter = useCallback(() => {
+    if (playbackMeterRafRef.current !== null) return
+
+    const sample = () => {
+      const analyser = analyserRef.current
+      const context = audioContextRef.current
+      if (!analyser || !context || context.state === 'closed') {
+        playbackMeterRafRef.current = null
+        return
+      }
+      if (!analyserDataRef.current || analyserDataRef.current.length !== analyser.fftSize) {
+        analyserDataRef.current = new Uint8Array(new ArrayBuffer(analyser.fftSize))
+      }
+      const data = analyserDataRef.current
+      analyser.getByteTimeDomainData(data)
+      let sumSquares = 0
+      for (let index = 0; index < data.length; index += 1) {
+        const centered = (data[index] - 128) / 128
+        sumSquares += centered * centered
+      }
+      const rms = Math.sqrt(sumSquares / data.length)
+      // Boost gentle speech RMS slightly so TTS motion feels vivid and responsive.
+      reportAudioLevel(Math.min(1, rms * 3.1))
+
+      if (playbackTimeRef.current > context.currentTime + 0.04) {
+        playbackMeterRafRef.current = window.requestAnimationFrame(sample)
+      } else {
+        playbackMeterRafRef.current = null
+        reportAudioLevel(0)
+      }
+    }
+
+    playbackMeterRafRef.current = window.requestAnimationFrame(sample)
+  }, [reportAudioLevel])
+
   const stop = useCallback(() => {
     activeSessionRef.current += 1
     tokenRequestRef.current?.abort()
     tokenRequestRef.current = null
+    stopPlaybackMeter()
     if (connectionTimerRef.current !== null) {
       window.clearTimeout(connectionTimerRef.current)
       connectionTimerRef.current = null
@@ -123,8 +170,11 @@ export function useGeminiLive({ onUserTranscript, onAssistantTranscript }: UseGe
     }
     processorRef.current?.disconnect()
     sourceRef.current?.disconnect()
+    analyserRef.current?.disconnect()
     processorRef.current = null
     sourceRef.current = null
+    analyserRef.current = null
+    analyserDataRef.current = null
     streamRef.current?.getTracks().forEach((track) => track.stop())
     streamRef.current = null
     const socket = socketRef.current
@@ -136,11 +186,15 @@ export function useGeminiLive({ onUserTranscript, onAssistantTranscript }: UseGe
     playbackTimeRef.current = 0
     reportAudioLevel(0)
     setState('idle')
-  }, [reportAudioLevel])
+  }, [reportAudioLevel, stopPlaybackMeter])
 
   useEffect(() => () => {
+    if (playbackMeterRafRef.current !== null) {
+      window.cancelAnimationFrame(playbackMeterRafRef.current)
+    }
     processorRef.current?.disconnect()
     sourceRef.current?.disconnect()
+    analyserRef.current?.disconnect()
     streamRef.current?.getTracks().forEach((track) => track.stop())
     if (socketRef.current && socketRef.current.readyState < WebSocket.CLOSING) {
       socketRef.current.close()
@@ -154,6 +208,8 @@ export function useGeminiLive({ onUserTranscript, onAssistantTranscript }: UseGe
     tokenRequestRef.current?.abort()
     processorRef.current = null
     sourceRef.current = null
+    analyserRef.current = null
+    analyserDataRef.current = null
     streamRef.current = null
     socketRef.current = null
     audioContextRef.current = null
@@ -237,6 +293,12 @@ export function useGeminiLive({ onUserTranscript, onAssistantTranscript }: UseGe
 
       audioContext = new AudioContext()
       audioContextRef.current = audioContext
+      if (typeof audioContext.createAnalyser === 'function') {
+        const analyser = audioContext.createAnalyser()
+        analyser.fftSize = 256
+        analyser.connect(audioContext.destination)
+        analyserRef.current = analyser
+      }
       await audioContext.resume()
       await audioContext.audioWorklet.addModule(appPath('/pcm-capture-processor.js'))
       if (sessionId !== activeSessionRef.current) return
@@ -254,16 +316,14 @@ export function useGeminiLive({ onUserTranscript, onAssistantTranscript }: UseGe
         }
         socket.send(JSON.stringify({
           setup: {
-            model: 'models/gemini-3.8-live',
+            model: LIVE_MODEL,
             generationConfig: {
               responseModalities: ['AUDIO'],
             },
             inputAudioTranscription: {},
             outputAudioTranscription: {},
             systemInstruction: {
-              parts: [{
-                text: 'You are the portfolio voice guide for Ashis Sarthak Singh, a Principal Engineer and UI Architect in Hyderabad. Answer questions about his experience using only these facts: he led frontend delivery of a Sberbank banking module with a team of four to five engineers using React, TypeScript, GraphQL, and modular architecture; at GlobalLogic he helped shape a data-heavy dashboard monorepo for Apple Technologies; at ADIA he introduced AI-assisted workflows and the portfolio reports a 90% delivery-speed improvement. Do not invent details, metrics, dates, or client information. If a fact is not available, say so. Keep answers concise and conversational.',
-              }],
+              parts: [{ text: voiceSystemInstruction }],
             },
           },
         }))
@@ -347,17 +407,21 @@ export function useGeminiLive({ onUserTranscript, onAssistantTranscript }: UseGe
           }
           const source = audioContextRef.current.createBufferSource()
           source.buffer = buffer
-          source.connect(audioContextRef.current.destination)
+          source.connect(analyserRef.current ?? audioContextRef.current.destination)
           const startAt = Math.max(playbackTimeRef.current, audioContextRef.current.currentTime)
           source.start(startAt)
           playbackTimeRef.current = startAt + buffer.duration
-          let sumSquares = 0
-          for (let index = 0; index < samples.length; index += 1) {
-            const sample = samples[index] / 0x8000
-            sumSquares += sample * sample
-          }
-          reportAudioLevel(Math.sqrt(sumSquares / samples.length))
           setState('speaking')
+          if (analyserRef.current) {
+            startPlaybackMeter()
+          } else {
+            let sumSquares = 0
+            for (let index = 0; index < samples.length; index += 1) {
+              const sample = samples[index] / 0x8000
+              sumSquares += sample * sample
+            }
+            reportAudioLevel(Math.sqrt(sumSquares / samples.length))
+          }
         }
 
         if (serverContent.turnComplete) {
@@ -400,7 +464,7 @@ export function useGeminiLive({ onUserTranscript, onAssistantTranscript }: UseGe
     } finally {
       if (tokenRequestRef.current === tokenRequest) tokenRequestRef.current = null
     }
-  }, [reportAudioLevel, state, stop])
+  }, [reportAudioLevel, startPlaybackMeter, state, stop])
 
   return { state, error, audioLevel, start, stop }
 }

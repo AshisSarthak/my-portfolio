@@ -58,6 +58,8 @@ describe('Gemini Live session endpoint', () => {
     expect(body.bidiGenerateContentSetup.model).toBe('models/gemini-3.8-live')
     expect(body.bidiGenerateContentSetup.generationConfig.responseModalities).toEqual(['AUDIO'])
     expect(body.bidiGenerateContentSetup.systemInstruction.parts[0].text).toContain('portfolio voice guide')
+    expect(body.bidiGenerateContentSetup.systemInstruction.parts[0].text).toContain('Infosys')
+    expect(body.bidiGenerateContentSetup.systemInstruction.parts[0].text).not.toContain('90%')
     expect(body.liveConnectConstraints).toBeUndefined()
     expect(JSON.stringify(responsePayload)).not.toContain('server-only-key')
   })

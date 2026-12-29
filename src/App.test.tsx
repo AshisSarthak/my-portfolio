@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 import App from './App'
@@ -7,17 +7,16 @@ import { themes } from './theme'
 describe('portfolio', () => {
   beforeEach(() => {
     window.localStorage.clear()
+    window.history.replaceState({}, '', '/')
   })
 
-  it('renders the Playground as its own route, separate from the homepage', () => {
+  it('renders the Playground as its own route, separate from the homepage', async () => {
     window.history.pushState({}, '', '/playground')
     render(<App />)
 
-    expect(screen.getByRole('grid', { name: 'Virtualized sample project data' })).toHaveAttribute('aria-rowcount', '100001')
+    expect(await screen.findByRole('grid', { name: 'Virtualized sample project data' }, { timeout: 5000 })).toHaveAttribute('aria-rowcount', '100001')
     expect(document.getElementById('work')).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Ashis Sarthak Singh, home' })).toHaveAttribute('href', '/')
-
-    window.history.replaceState({}, '', '/')
   })
 
   it('opens the command palette with the platform shortcut and filters commands', async () => {
@@ -27,7 +26,7 @@ describe('portfolio', () => {
     screen.getByRole('button', { name: 'Open command palette' }).focus()
     await user.keyboard('{Meta>}k{/Meta}')
 
-    expect(screen.getByRole('dialog', { name: 'Command palette' })).toBeInTheDocument()
+    expect(await screen.findByRole('dialog', { name: 'Command palette' }, { timeout: 5000 })).toBeInTheDocument()
     const search = screen.getByRole('textbox', { name: 'Search commands' })
     await user.type(search, 'playground')
 
@@ -38,14 +37,14 @@ describe('portfolio', () => {
 
     expect(screen.queryByRole('dialog', { name: 'Command palette' })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Open command palette' })).toHaveFocus()
-  })
+  }, 15_000)
 
   it('runs a theme action from the command palette', async () => {
     const user = userEvent.setup()
     render(<App />)
 
     await user.click(screen.getByRole('button', { name: 'Open command palette' }))
-    await user.click(screen.getByRole('button', { name: /Switch to light theme/ }))
+    await user.click(await screen.findByRole('button', { name: /Switch to light theme/ }, { timeout: 5000 }))
 
     expect(document.querySelector('[data-theme="light"]')).toBeInTheDocument()
     expect(screen.queryByRole('dialog', { name: 'Command palette' })).not.toBeInTheDocument()
@@ -54,14 +53,15 @@ describe('portfolio', () => {
   it('renders the profile and primary portfolio sections', () => {
     render(<App />)
 
-    expect(screen.getByRole('heading', { level: 1 })).toHaveAccessibleName('Ashis Sarthak Singh')
-    expect(screen.getByRole('heading', { level: 2, name: 'I help teams build clear, fast frontend products.' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'I help teams build clear, fast frontend products.' })).toBeInTheDocument()
     expect(screen.getByRole('navigation', { name: 'Main navigation' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Playground' })).toHaveAttribute('href', '/playground')
+    expect(screen.getAllByRole('link', { name: /Resume/ })[0]).toHaveAttribute('href', '/ashis-sarthak-singh-resume.pdf')
     expect(document.getElementById('playground')).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'How I help' })).toHaveAttribute('href', '#services')
     expect(screen.getByRole('heading', { name: 'Bring me the messy, important part.' })).toBeInTheDocument()
-    expect(screen.getByText('faster application delivery reported after AI-assisted frontend workflows')).toBeInTheDocument()
+    expect(screen.getByText(/building web applications across banking, analytics, and SaaS/)).toBeInTheDocument()
+    expect(screen.queryByText(/90%/)).not.toBeInTheDocument()
     expect(document.getElementById('career')).toBeInTheDocument()
     expect(document.getElementById('work')).toBeInTheDocument()
     expect(screen.getByText('A modular frontend foundation for a complex dashboard.')).toBeInTheDocument()
@@ -70,7 +70,7 @@ describe('portfolio', () => {
     expect(screen.getByText(/Shipped responsive, high-performance banking experiences/)).toBeInTheDocument()
     expect(screen.getByText(/guiding a team of four to five engineers/)).toBeInTheDocument()
     expect(screen.getByRole('img', { name: /banking module and frontend team illustration/ })).toBeInTheDocument()
-    expect(screen.queryByText('System health')).not.toBeInTheDocument()
+    expect(screen.getByText('Guarantees')).toBeInTheDocument()
     expect(document.querySelector('[data-theme="dark"]')).toBeInTheDocument()
     expect(themes.dark.accent).toBe('#62e6ff')
     expect(screen.getByRole('button', { name: /Product/ })).toHaveAttribute('aria-pressed', 'true')
@@ -90,18 +90,53 @@ describe('portfolio', () => {
     expect(Array.from(document.querySelectorAll('#work h3'), (heading) => heading.textContent)).toEqual([
       'Leading end-to-end delivery of a banking module.',
       'A modular frontend foundation for a complex dashboard.',
-      'Helping teams deliver frontend work faster.',
+      'Helping teams deliver frontend work faster with guardrails.',
     ])
   })
 
-  it('updates the atlas when visitors choose a different focus area', async () => {
+  it('updates the atlas focus card when visitors choose a different focus area', async () => {
     const user = userEvent.setup()
     render(<App />)
 
-    await user.click(screen.getByRole('button', { name: /Product/ }))
+    await user.click(screen.getByRole('button', { name: 'Systems' }))
 
-    expect(screen.getByText(/Start with what the user is trying to do/)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Product/ })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByText(/Create frontend foundations that hold up/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Systems' })).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('cycles through the focus pillars strictly sequentially when progress completes', () => {
+    render(<App />)
+    const pillarsRegion = screen.getByRole('region', { name: 'Core focus areas' })
+    const expectedOrder = ['Product', 'Systems', 'Interface craft', 'People', 'Product']
+
+    for (let index = 0; index < expectedOrder.length; index += 1) {
+      const currentLabel = expectedOrder[index]
+      const button = within(pillarsRegion).getByRole('button', { name: currentLabel })
+      expect(button, `step ${index}: ${currentLabel}`).toHaveAttribute('aria-pressed', 'true')
+
+      if (index < expectedOrder.length - 1) {
+        const progressBar = pillarsRegion.children[index].lastElementChild?.firstElementChild
+        expect(progressBar?.tagName).toBe('SPAN')
+        // jsdom lacks window.AnimationEvent, so React 19 listens for webkitAnimationEnd instead.
+        const eventName = 'AnimationEvent' in window ? 'animationend' : 'webkitAnimationEnd'
+        fireEvent(progressBar!, new Event(eventName, { bubbles: true }))
+      }
+    }
+  })
+
+  it('opens and closes a case study decision note (ADR) dialog', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.click(screen.getAllByRole('button', { name: /Read decision note/ })[0])
+
+    const dialog = screen.getByRole('dialog', { name: 'Leading end-to-end delivery of a banking module.' })
+    expect(dialog).toBeInTheDocument()
+    expect(within(dialog).getByText('Architectural decision')).toBeInTheDocument()
+    expect(within(dialog).getByText('Key trade-off')).toBeInTheDocument()
+
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
   it('takes the hero challenge action to the contact section', async () => {
@@ -138,14 +173,12 @@ describe('portfolio', () => {
     render(<App />)
 
     const careerIndex = screen.getByRole('region', { name: 'Career index' })
-    expect(screen.queryByRole('button', { name: 'Career chapters' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Era-based bento' })).not.toBeInTheDocument()
     expect(screen.getAllByRole('img', { name: / logo$/i })).toHaveLength(1)
     const overview = screen.getByRole('complementary', { name: 'Role overview' })
     expect(overview).toHaveTextContent('ADIA (via Intuitive)')
     expect(overview).toHaveTextContent('Principal Architect')
     expect(overview).toHaveTextContent('Mar 2026 — Present')
-    expect(overview).toHaveTextContent('Improved application delivery speed by 90%')
+    expect(overview).toHaveTextContent('AI-assisted workflows across frontend streams')
 
     await user.click(within(careerIndex).getByRole('button', { name: /Sberbank/ }))
 
@@ -157,6 +190,17 @@ describe('portfolio', () => {
     expect(updatedOverview).toHaveTextContent('Aug 2024 — Feb 2026')
     expect(updatedOverview).toHaveTextContent('Led frontend execution from initial design through production')
     expect(updatedOverview).toHaveTextContent('data visualization and responsiveness')
+
+    for (const [company, expectedRole] of [
+      ['GlobalLogic', 'UI Engineering Consultant'],
+      ['EPAM Systems', 'Senior Software Engineer'],
+      ['Catchpoint', 'Software Engineer, Level 2'],
+    ] as const) {
+      await user.click(within(careerIndex).getByRole('button', { name: new RegExp(company) }))
+      const activeOverview = screen.getByRole('complementary', { name: 'Role overview' })
+      expect(activeOverview).toHaveTextContent(expectedRole)
+      expect(screen.getAllByRole('img', { name: / logo$/i })).toHaveLength(1)
+    }
   })
 
   it('opens the immersive voice experience and dismisses it with Escape', async () => {
@@ -170,7 +214,7 @@ describe('portfolio', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Start voice session' }))
     expect(await screen.findByRole('alert')).toHaveTextContent(/Realtime voice needs a supported browser/)
-    expect(document.body.style.overflow).toBe('hidden')
+    expect(document.body.style.overflow).toBe('')
 
     await user.keyboard('{Escape}')
 

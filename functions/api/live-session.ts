@@ -1,3 +1,5 @@
+import { LIVE_MODEL, voiceSystemInstruction } from '../../src/data/portfolioFacts.ts'
+
 interface Environment {
   GEMINI_API_KEY?: string
 }
@@ -7,8 +9,8 @@ interface PagesFunctionContext {
   env: Environment
 }
 
-const model = 'models/gemini-3.8-live'
-const systemInstruction = `You are the portfolio voice guide for Ashis Sarthak Singh, a Principal Engineer and UI Architect in Hyderabad. Answer questions about his experience using only these facts: he led frontend delivery of a Sberbank banking module with a team of four to five engineers using React, TypeScript, GraphQL, and modular architecture; at GlobalLogic he helped shape a data-heavy dashboard monorepo for Apple Technologies; at ADIA he introduced AI-assisted workflows and the portfolio reports a 90% delivery-speed improvement. Do not invent details, metrics, dates, or client information. If a fact is not available, say so. Keep answers concise and conversational.`
+const model = LIVE_MODEL
+const systemInstruction = voiceSystemInstruction
 
 async function getProviderError(response: Response, apiKey: string) {
   let detail = ''

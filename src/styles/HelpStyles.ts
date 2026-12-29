@@ -13,32 +13,32 @@ export const HelpGrid = styled.div`
 
 export const HelpItem = styled.article`
   display: flex;
-  min-height: 255px;
+  min-height: 245px;
   flex-direction: column;
   align-items: flex-start;
-  padding: 21px 22px 22px 0;
+  padding: 22px 24px 22px 0;
 
   & + & {
-    padding-left: 22px;
+    padding-left: 24px;
     border-left: 1px solid var(--rule);
   }
 
   h3 {
-    max-width: 260px;
+    max-width: 270px;
     margin: 0 0 10px;
     font-family: var(--display);
-    font-size: clamp(1.35rem, 2.2vw, 1.8rem);
+    font-size: clamp(1.35rem, 2.1vw, 1.75rem);
     font-weight: 500;
-    letter-spacing: -0.035em;
-    line-height: 1.1;
+    letter-spacing: -0.03em;
+    line-height: 1.12;
   }
 
   p {
     max-width: 330px;
     margin: 0;
     color: var(--muted);
-    font-size: 0.76rem;
-    line-height: 1.7;
+    font-size: 0.88rem;
+    line-height: 1.65;
   }
 
   a {
@@ -47,15 +47,25 @@ export const HelpItem = styled.article`
     margin-top: auto;
     padding-top: 20px;
     color: var(--ink);
-    font-size: 0.67rem;
+    font-size: 0.78rem;
     font-weight: 650;
     text-decoration: underline;
     text-decoration-color: var(--accent);
     text-underline-offset: 4px;
+    transition: color 180ms ease;
+  }
+
+  a span {
+    display: inline-block;
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   a:hover {
     color: var(--accent);
+  }
+
+  a:hover span {
+    transform: translate(2px, -2px);
   }
 
   @media (max-width: 760px) {
@@ -70,7 +80,7 @@ export const HelpItem = styled.article`
 
     h3 {
       max-width: none;
-      margin: 10px 0 7px;
+      margin: 4px 0 8px;
     }
 
     p {
@@ -89,19 +99,21 @@ export const ImpactBar = styled.div`
   grid-template-columns: repeat(3, minmax(0, 1fr));
   margin-top: 20px;
   border: 1px solid var(--rule);
+  border-radius: 10px;
   background: var(--surface);
+  overflow: hidden;
 
-  @media (max-width: 650px) {
+  @media (max-width: 680px) {
     grid-template-columns: 1fr;
   }
 `
 
 export const ImpactItem = styled.div`
   display: flex;
-  min-height: 96px;
+  min-height: 92px;
   align-items: center;
   gap: 15px;
-  padding: 17px 19px;
+  padding: 18px 20px;
 
   & + & {
     border-left: 1px solid var(--rule);
@@ -111,22 +123,23 @@ export const ImpactItem = styled.div`
     flex: 0 0 auto;
     color: var(--accent);
     font-family: var(--display);
-    font-size: clamp(1.45rem, 2.5vw, 2rem);
+    font-size: clamp(1.35rem, 2.2vw, 1.85rem);
     font-weight: 500;
-    letter-spacing: -0.05em;
+    letter-spacing: -0.04em;
     line-height: 1;
+    white-space: nowrap;
   }
 
   span {
     max-width: 260px;
     color: var(--muted);
-    font-size: 0.66rem;
-    line-height: 1.55;
+    font-size: 0.78rem;
+    line-height: 1.5;
   }
 
-  @media (max-width: 650px) {
+  @media (max-width: 680px) {
     min-height: 68px;
-    padding: 12px 15px;
+    padding: 14px 16px;
 
     & + & {
       border-top: 1px solid var(--rule);

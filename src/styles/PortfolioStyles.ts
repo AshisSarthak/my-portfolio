@@ -1,9 +1,33 @@
-import styled from 'styled-components'
+import styled, { css, keyframes } from 'styled-components'
+
+const routeEnter = keyframes`
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+`
 
 export const Page = styled.div`
   min-height: 100vh;
   background: var(--page);
   color: var(--ink);
+  transition: background-color 340ms cubic-bezier(0.22, 1, 0.36, 1), color 340ms ease;
+`
+
+export const RouteStage = styled.div<{ $animate?: boolean }>`
+  ${({ $animate }) =>
+    $animate &&
+    css`
+      animation: ${routeEnter} 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    `}
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
 `
 
 export const Container = styled.div`
@@ -57,15 +81,5 @@ export const SectionHeading = styled.div`
     h2 {
       margin: 0;
     }
-  }
-`
-
-export const TextLink = styled.a`
-  color: var(--ink);
-  text-decoration-color: var(--accent);
-  text-underline-offset: 4px;
-
-  &:hover {
-    color: var(--accent);
   }
 `

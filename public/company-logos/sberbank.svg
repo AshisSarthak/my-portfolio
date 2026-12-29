@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="164" height="50" viewBox="0 0 164 50">
+  <defs>
+    <linearGradient id="sber-g0" gradientUnits="userSpaceOnUse" x1="2.1707" y1="13.4952" x2="0.311989" y2="8.08129" gradientTransform="matrix(2.932039,0,0,2.941176,0,1)">
+      <stop offset="0.1444" stop-color="#f2e913"/>
+      <stop offset="0.3037" stop-color="#e7e518"/>
+      <stop offset="0.5823" stop-color="#cadb26"/>
+      <stop offset="0.891" stop-color="#a3cd39"/>
+    </linearGradient>
+    <linearGradient id="sber-g1" gradientUnits="userSpaceOnUse" x1="2.88386" y1="2.28584" x2="7.60262" y2="0.473823" gradientTransform="matrix(2.932039,0,0,2.941176,0,1)">
+      <stop offset="0.0592" stop-color="#0fa8e0"/>
+      <stop offset="0.5385" stop-color="#0099f9"/>
+      <stop offset="0.9234" stop-color="#0291eb"/>
+    </linearGradient>
+    <linearGradient id="sber-g2" gradientUnits="userSpaceOnUse" x1="7.42363" y1="14.4944" x2="13.0491" y2="13.2133" gradientTransform="matrix(2.932039,0,0,2.941176,0,1)">
+      <stop offset="0.1226" stop-color="#a3cd39"/>
+      <stop offset="0.2846" stop-color="#86c339"/>
+      <stop offset="0.8693" stop-color="#21a038"/>
+    </linearGradient>
+    <linearGradient id="sber-g3" gradientUnits="userSpaceOnUse" x1="7.56102" y1="1.30945" x2="12.2382" y2="2.76364" gradientTransform="matrix(2.932039,0,0,2.941176,0,1)">
+      <stop offset="0.0566" stop-color="#0291eb"/>
+      <stop offset="0.79" stop-color="#0c8acb"/>
+    </linearGradient>
+    <linearGradient id="sber-g4" gradientUnits="userSpaceOnUse" x1="2.54776" y1="13.7268" x2="7.57157" y2="15.6183" gradientTransform="matrix(2.932039,0,0,2.941176,0,1)">
+      <stop offset="0.1324" stop-color="#f2e913"/>
+      <stop offset="0.2977" stop-color="#ebe716"/>
+      <stop offset="0.5306" stop-color="#d9e01f"/>
+      <stop offset="0.8023" stop-color="#bbd62d"/>
+      <stop offset="0.9829" stop-color="#a3cd39"/>
+    </linearGradient>
+    <linearGradient id="sber-g5" gradientUnits="userSpaceOnUse" x1="1.4415" y1="8.32718" x2="3.45094" y2="3.05983" gradientTransform="matrix(2.932039,0,0,2.941176,0,1)">
+      <stop offset="0.0698" stop-color="#a3cd39"/>
+      <stop offset="0.2599" stop-color="#81c55f"/>
+      <stop offset="0.9216" stop-color="#0fa8e0"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(0, 1)">
+    <path fill="#21a038" d="M 41.605 9.547 C 42.699 10.977 43.613 12.543 44.387 14.203 L 23.313 29.926 L 14.461 24.301 L 14.461 17.57 L 23.266 23.148 Z"/>
+    <path fill="url(#sber-g0)" d="M 5.473 23.84 C 5.473 23.516 5.473 23.242 5.52 22.918 L 0.184 22.641 C 0.184 23.012 0.137 23.426 0.137 23.793 C 0.137 30.25 2.738 36.105 6.934 40.348 L 10.719 36.52 C 7.48 33.293 5.473 28.82 5.473 23.84 Z"/>
+    <path fill="url(#sber-g1)" d="M 23.266 5.855 C 23.586 5.855 23.859 5.855 24.18 5.902 L 24.453 0.508 C 24.086 0.508 23.676 0.461 23.313 0.461 C 16.926 0.461 11.133 3.09 6.934 7.332 L 10.719 11.16 C 13.914 7.887 18.383 5.855 23.266 5.855 Z"/>
+    <path fill="url(#sber-g2)" d="M 23.266 41.824 C 22.945 41.824 22.672 41.824 22.352 41.777 L 22.078 47.172 C 22.445 47.172 22.855 47.219 23.219 47.219 C 29.605 47.219 35.402 44.59 39.598 40.348 L 35.813 36.52 C 32.617 39.84 28.191 41.824 23.266 41.824 Z"/>
+    <path fill="url(#sber-g3)" d="M 33.301 8.992 L 37.816 5.625 C 33.848 2.398 28.785 0.414 23.266 0.414 L 23.266 5.809 C 27.008 5.855 30.473 7.008 33.301 8.992 Z"/>
+    <path fill="#21a038" d="M 46.441 23.84 C 46.441 22.41 46.305 21.027 46.074 19.645 L 41.102 23.379 C 41.102 23.516 41.102 23.703 41.102 23.84 C 41.102 29.145 38.82 33.895 35.219 37.168 L 38.82 41.18 C 43.477 36.938 46.441 30.711 46.441 23.84 Z"/>
+    <path fill="url(#sber-g4)" d="M 23.266 41.824 C 18.02 41.824 13.32 39.52 10.082 35.875 L 6.113 39.52 C 10.355 44.27 16.469 47.219 23.266 47.219 Z"/>
+    <path fill="url(#sber-g5)" d="M 11.359 10.512 L 7.754 6.5 C 3.055 10.789 0.137 16.969 0.137 23.84 L 5.473 23.84 C 5.473 18.582 7.754 13.789 11.359 10.512 Z"/>
+  </g>
+  <text x="58" y="34" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="30" font-weight="800" letter-spacing="1.2" fill="#21a038">SBER</text>
+</svg>
